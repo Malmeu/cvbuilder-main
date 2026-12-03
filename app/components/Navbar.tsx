@@ -63,7 +63,6 @@ export default function Navbar() {
     { name: 'CV Classique', href: '/builder' },
     { name: 'CV Canadien', href: '/canadian-builder' },
     { name: 'CV Européen', href: '/cv-europeen' },
-    { name: 'Entretien visa', href: '/visa-interview' },
     ...(user ? [{ name: 'Tableau de bord', href: '/dashboard' }] : []),
   ]
 
@@ -72,7 +71,7 @@ export default function Navbar() {
   return (
     <header className="sticky top-0 z-40 border-b border-base-300/70 bg-base-100/90 backdrop-blur supports-[backdrop-filter]:bg-base-100/75">
       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-10">
+        <div className="flex items-center md:flex-1">
           <Link href="/" className="flex items-center gap-2.5" aria-label="CV Diali, accueil">
             <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-content">
               CV
@@ -81,25 +80,25 @@ export default function Navbar() {
               Diali
             </span>
           </Link>
-
-          <div className="hidden items-center gap-1 md:flex">
-            {navigation.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`rounded-md px-3 py-2 text-sm transition-colors ${
-                  isActive(item.href)
-                    ? 'font-medium text-base-content'
-                    : 'text-base-content/60 hover:text-base-content'
-                }`}
-              >
-                {item.name}
-              </Link>
-            ))}
-          </div>
         </div>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center justify-center gap-1 md:flex">
+          {navigation.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`rounded-md px-3 py-2 text-sm transition-colors ${
+                isActive(item.href)
+                  ? 'font-medium text-base-content'
+                  : 'text-base-content/60 hover:text-base-content'
+              }`}
+            >
+              {item.name}
+            </Link>
+          ))}
+        </div>
+
+        <div className="hidden items-center justify-end gap-2 md:flex md:flex-1">
           {user ? (
             <button
               onClick={handleSignOut}
