@@ -6,12 +6,10 @@ import { usePathname } from 'next/navigation'
 import { 
   LayoutDashboard, 
   FileText, 
-  Briefcase, 
   Settings, 
   ChevronRight,
   Menu,
-  X,
-  Wrench
+  X
 } from 'lucide-react'
 
 interface DashboardLayoutProps {
@@ -28,16 +26,6 @@ const navigation = [
     name: 'Mes CV',
     href: '/dashboard/cvs',
     icon: FileText
-  },
-  {
-    name: 'Mes candidatures',
-    href: '/dashboard/applications',
-    icon: Briefcase
-  },
-  {
-    name: 'Résultats Outils',
-    href: '/outils/resultats',
-    icon: Wrench
   },
   {
     name: 'Paramètres',

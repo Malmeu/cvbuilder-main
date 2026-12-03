@@ -3,147 +3,104 @@
 import Link from 'next/link';
 import { Facebook, Twitter, Linkedin, Instagram } from 'lucide-react';
 
+const columns = [
+  {
+    title: 'Produit',
+    links: [
+      { name: 'CV Classique', href: '/builder' },
+      { name: 'CV Canadien', href: '/canadian-builder' },
+      { name: 'CV Européen (Europass)', href: '/cv-europeen' },
+      { name: 'Simulateur d’entretien visa', href: '/visa-interview' },
+    ],
+  },
+  {
+    title: 'Guides',
+    links: [
+      { name: 'Rédiger un CV canadien', href: '/guides/cv-canadien' },
+      { name: 'Obtenir un visa étudiant', href: '/guides/visa-etudiant' },
+      { name: 'Immigration', href: '/immigration' },
+    ],
+  },
+  {
+    title: 'CV Diali',
+    links: [
+      { name: 'Contact', href: '/contact' },
+      { name: 'Boîte à idées', href: '/boite-a-idees' },
+      { name: 'Soutenir le projet', href: '/donate' },
+    ],
+  },
+];
+
+const socialLinks = [
+  { name: 'LinkedIn', url: 'https://linkedin.com/company/cvdiali', icon: Linkedin },
+  { name: 'Facebook', url: 'https://facebook.com/cvdiali', icon: Facebook },
+  { name: 'Instagram', url: 'https://instagram.com/cvdiali', icon: Instagram },
+  { name: 'Twitter', url: 'https://twitter.com/cvdiali', icon: Twitter },
+];
+
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
-  
-  const socialLinks = [
-    {
-      name: 'Facebook',
-      url: 'https://facebook.com/cvdiali',
-      icon: Facebook,
-      color: 'hover:text-blue-600'
-    },
-    {
-      name: 'Twitter',
-      url: 'https://twitter.com/cvdiali',
-      icon: Twitter,
-      color: 'hover:text-sky-500'
-    },
-    {
-      name: 'LinkedIn',
-      url: 'https://linkedin.com/company/cvdiali',
-      icon: Linkedin,
-      color: 'hover:text-blue-700'
-    },
-    {
-      name: 'Instagram',
-      url: 'https://instagram.com/cvdiali',
-      icon: Instagram,
-      color: 'hover:text-pink-600'
-    }
-  ];
 
   return (
-    <footer className="bg-white border-t border-gray-200">
-      <div className="container mx-auto px-4 py-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="col-span-1 md:col-span-2">
-            <h2 className="text-xl font-semibold mb-4">À propos de CV Diali</h2>
-            <p className="text-gray-600 mb-4">
-              CV Diali est votre partenaire pour la création de CV professionnels et la préparation 
-              aux entretiens de visa. Notre mission est de vous aider à réussir votre parcours 
-              professionnel et d'immigration.
+    <footer className="border-t border-base-300/70 bg-base-200/60">
+      <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-5">
+          <div className="md:col-span-2">
+            <Link href="/" className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-content">
+                CV
+              </span>
+              <span className="text-[15px] font-semibold tracking-tight">Diali</span>
+            </Link>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed text-base-content/60">
+              Des CV clairs et professionnels, et une préparation sérieuse
+              à vos entretiens de visa.
             </p>
-            <div className="flex items-center gap-4">
+          </div>
+
+          {columns.map((column) => (
+            <div key={column.title}>
+              <h3 className="text-xs font-semibold uppercase tracking-wider text-base-content/50">
+                {column.title}
+              </h3>
+              <ul className="mt-4 space-y-3">
+                {column.links.map((link) => (
+                  <li key={link.href}>
+                    <Link
+                      href={link.href}
+                      className="text-sm text-base-content/70 transition-colors hover:text-base-content"
+                    >
+                      {link.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-12 flex flex-col gap-4 border-t border-base-300/70 pt-6 text-sm text-base-content/50 md:flex-row md:items-center md:justify-between">
+          <p>© {currentYear} CV Diali. Tous droits réservés.</p>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link href="/confidentialite" className="hover:text-base-content">
+              Confidentialité
+            </Link>
+            <Link href="/conditions" className="hover:text-base-content">
+              Conditions d’utilisation
+            </Link>
+            <div className="flex items-center gap-3">
               {socialLinks.map((social) => (
                 <a
                   key={social.name}
                   href={social.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`text-gray-600 ${social.color} transition-colors`}
-                  aria-label={`Suivez-nous sur ${social.name}`}
+                  className="transition-colors hover:text-base-content"
+                  aria-label={`CV Diali sur ${social.name}`}
                 >
-                  <social.icon className="w-5 h-5" />
+                  <social.icon className="h-4 w-4" />
                 </a>
               ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Liens Rapides</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/builder" className="text-gray-600 hover:text-violet-600">
-                  Créer un CV
-                </Link>
-              </li>
-              <li>
-                <Link href="/canadian-builder" className="text-gray-600 hover:text-violet-600">
-                  CV Format Canadien
-                </Link>
-              </li>
-              <li>
-                <Link href="/visa-interview" className="text-gray-600 hover:text-violet-600">
-                  Simulateur Visa
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog" className="text-gray-600 hover:text-violet-600">
-                  Blog
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Guides Pratiques</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/guides/cv-canadien" className="text-gray-600 hover:text-violet-600">
-                  Guide du CV Canadien
-                </Link>
-              </li>
-              <li>
-                <Link href="/guides/visa-etudiant" className="text-gray-600 hover:text-violet-600">
-                  Guide Visa Étudiant
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/category/conseils-cv" className="text-gray-600 hover:text-violet-600">
-                  Conseils CV
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/category/immigration" className="text-gray-600 hover:text-violet-600">
-                  Guide Immigration
-                </Link>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 className="text-lg font-semibold mb-4">Ressources</h3>
-            <ul className="space-y-2">
-              <li>
-                <Link href="/blog/category/entretien" className="text-gray-600 hover:text-violet-600">
-                  Préparer son Entretien
-                </Link>
-              </li>
-              <li>
-                <Link href="/blog/category/carriere" className="text-gray-600 hover:text-violet-600">
-                  Développement de Carrière
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div className="mt-8 pt-8 border-t border-gray-200">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-4">
-            <p className="text-gray-600 text-sm">
-              {currentYear} CV Diali. Tous droits réservés.
-            </p>
-            <div className="flex items-center gap-6 text-sm">
-              <Link href="/privacy" className="text-gray-600 hover:text-violet-600">
-                Politique de Confidentialité
-              </Link>
-              <Link href="/terms" className="text-gray-600 hover:text-violet-600">
-                Conditions d'Utilisation
-              </Link>
-              <Link href="/contact" className="text-gray-600 hover:text-violet-600">
-                Contact
-              </Link>
             </div>
           </div>
         </div>

@@ -189,12 +189,12 @@ export default function CVList() {
               {cv.is_primary ? 'Principal' : 'Secondaire'}
             </span>
             <span className="px-2 py-1 rounded-full text-xs bg-blue-100 text-blue-800">
-              {cv.type}
+              {cv.type === 'canadian' ? 'Canadien' : cv.type === 'europass' ? 'Européen' : 'Classique'}
             </span>
           </div>
           <div className="flex flex-wrap gap-2 mt-4">
             <Link
-              href={`/builder?id=${cv.id}`}
+              href={`${cv.type === 'canadian' ? '/canadian-builder' : cv.type === 'europass' ? '/cv-europeen' : '/builder'}?id=${cv.id}`}
               className="bg-primary text-white px-3 py-1 rounded text-sm hover:bg-primary/90"
             >
               Modifier

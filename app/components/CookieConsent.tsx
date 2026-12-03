@@ -39,13 +39,13 @@ export default function CookieConsent({ language = 'fr' }: CookieConsentProps) {
 
   const text: Translations = {
     fr: {
-      message: '🍪 Hey ! On adore les cookies ici (pas ceux qu\'on mange, malheureusement). On en utilise quelques-uns pour rendre votre expérience plus savoureuse !',
-      accept: 'Miam, j\'accepte !',
+      message: 'Nous utilisons des cookies pour assurer le bon fonctionnement du site et mesurer son audience.',
+      accept: 'Accepter',
       more: 'En savoir plus',
     },
     en: {
-      message: '🍪 Hey there! We love cookies here (not the edible ones, sadly). We use them to make your experience more delicious!',
-      accept: 'Yum, I accept!',
+      message: 'We use cookies to keep the site running smoothly and to measure its audience.',
+      accept: 'Accept',
       more: 'Learn more',
     }
   }
@@ -55,21 +55,21 @@ export default function CookieConsent({ language = 'fr' }: CookieConsentProps) {
   }
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-base-200 p-4 shadow-lg z-50">
-      <div className="container mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-        <p className="text-sm text-center sm:text-left">
+    <div className="fixed inset-x-4 bottom-4 z-50 mx-auto max-w-3xl rounded-xl border border-base-300 bg-base-100 px-5 py-4 shadow-soft">
+      <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
+        <p className="text-center text-sm text-base-content/70 sm:text-left">
           {text[language].message}
         </p>
-        <div className="flex items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2">
           <button
             onClick={handleAccept}
-            className="btn btn-primary btn-sm"
+            className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-content hover:bg-brand-800"
           >
             {text[language].accept}
           </button>
           <button
             onClick={() => setAccepted(true)}
-            className="btn btn-ghost btn-sm btn-square"
+            className="rounded-md p-2 text-base-content/50 hover:bg-base-200 hover:text-base-content"
             aria-label="Fermer"
           >
             <X className="w-4 h-4" />

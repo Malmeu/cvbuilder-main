@@ -1,340 +1,301 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
-import { CanadianCV } from '../types/canadian-cv'
-import { FileText, Languages, Eye, Home } from 'lucide-react'
-import Link from 'next/link'
-import PersonalDetailsForm from '../components/canadian/PersonalDetailsForm'
-import ExperienceForm from '../components/canadian/ExperienceForm'
-import EducationForm from '../components/canadian/EducationForm'
-import SkillsForm from '../components/canadian/SkillsForm'
-import CVPreview from '../components/canadian/CVPreview'
-import html2canvas from 'html2canvas-pro'
-import jsPDF from 'jspdf'
-import confetti from 'canvas-confetti'
+import { useCallback, useMemo } from 'react'
+import { RotateCcw } from 'lucide-react'
+import type { CanadianCV } from '../types/canadian-cv'
+import PaginatedDocument from '../components/cv/PaginatedDocument'
+import { BuilderShell, DesignPanel, Section, useCvPersistence } from '../components/cv/BuilderShell'
+import {
+  CanadianEducationEditor,
+  CanadianExperiencesEditor,
+  CanadianPersonalForm,
+  InterestsEditor,
+  ReferencesForm,
+  SkillCategoriesEditor,
+} from '../components/cv/canadianForms'
+import {
+  canadianTemplateList,
+  canadianTemplates,
+  type CanadianTemplateId,
+} from '../components/cv/canadianTemplates'
+import { uid } from '../components/cv/forms'
+import { cvFonts, type FontId } from '../components/cv/fonts'
+import { accentPalette, buildColors } from '../components/cv/theme'
+import { slugifyFileName } from '../components/cv/exportPdf'
 
-const defaultCV: CanadianCV = {
-  personalDetails: {
-    firstName: '',
-    lastName: '',
-    currentPosition: '',
-    email: '',
-    phone: '',
-    address: 'Montréal, Québec',
-    linkedIn: '',
-    summary: ''
-  },
-  experiences: [],
-  education: [],
-  skills: [
-    {
-      category: 'Langues',
-      skills: ['Français', 'Anglais']
-    }
-  ],
-  interests: [],
-  references: {
-    available: true,
-    text: 'Références disponibles sur demande'
-  },
-  language: 'fr'
+type CanadianSettings = { template: CanadianTemplateId; accent: string; font: FontId }
+type CanadianDoc = { cv: CanadianCV; settings: CanadianSettings }
+
+const defaultSettings: CanadianSettings = {
+  template: 'standard',
+  accent: accentPalette[0].value,
+  font: 'inter',
 }
 
-const tabs = [
-  { id: 'personal', labelFr: 'Informations', labelEn: 'Information' },
-  { id: 'experience', labelFr: 'Expérience', labelEn: 'Experience' },
-  { id: 'education', labelFr: 'Formation', labelEn: 'Education' },
-  { id: 'skills', labelFr: 'Compétences', labelEn: 'Skills' },
-]
+const referenceDefaults = {
+  fr: 'Références disponibles sur demande',
+  en: 'References available upon request',
+}
 
-const themes = [
-  "light",
-  "dark",
-  "cupcake",
-  "bumblebee",
-  "emerald",
-  "corporate",
-  "synthwave",
-  "retro",
-  "cyberpunk",
-  "valentine",
-  "halloween",
-  "garden",
-  "forest",
-  "aqua",
-  "lofi",
-  "pastel",
-  "fantasy",
-  "wireframe",
-  "black",
-  "luxury",
-  "dracula",
-  "cmyk",
-  "autumn",
-  "business",
-  "acid",
-  "lemonade",
-  "night",
-  "coffee",
-  "winter",
-]
+const sampleCV = (): CanadianCV => ({
+  language: 'fr',
+  personalDetails: {
+    firstName: 'Amina',
+    lastName: 'Benali',
+    currentPosition: 'Analyste financière',
+    email: 'amina.benali@exemple.com',
+    phone: '+1 514 555 0123',
+    address: 'Montréal, QC',
+    linkedIn: 'linkedin.com/in/aminabenali',
+    summary:
+      'Analyste financière avec 6 ans d’expérience en contrôle de gestion et en modélisation. Habituée à produire des analyses claires pour la direction et à automatiser le reporting.',
+  },
+  experiences: [
+    {
+      id: uid(),
+      position: 'Analyste financière',
+      company: 'Groupe Horizon',
+      address: 'Montréal, QC',
+      startDate: '2022-03',
+      endDate: '',
+      current: true,
+      achievements: [
+        'Automatisé le reporting mensuel, réduisant le temps de clôture de 4 jours',
+        'Construit un modèle de prévision de trésorerie utilisé par la direction',
+      ],
+    },
+    {
+      id: uid(),
+      position: 'Contrôleuse de gestion',
+      company: 'Atlas Industries',
+      address: 'Alger, Algérie',
+      startDate: '2018-09',
+      endDate: '2022-01',
+      current: false,
+      achievements: [
+        'Suivi budgétaire de 5 unités d’affaires (40 M$)',
+        'Mise en place de tableaux de bord Power BI',
+      ],
+    },
+  ],
+  education: [
+    {
+      id: uid(),
+      diploma: 'Master en finance d’entreprise',
+      institution: 'École supérieure de commerce',
+      address: 'Alger, Algérie',
+      startYear: '2016',
+      endYear: '2018',
+      equivalence: 'Équivalent à une maîtrise québécoise (évaluation comparative du MIFI)',
+    },
+  ],
+  skills: [
+    { id: uid(), category: 'Compétences techniques', skills: ['Modélisation financière', 'Excel avancé', 'Power BI', 'SAP'] },
+    { id: uid(), category: 'Langues', skills: ['Français (courant)', 'Anglais (avancé)', 'Arabe (langue maternelle)'] },
+  ],
+  interests: [{ id: uid(), name: 'Course à pied', description: 'Semi-marathon de Montréal 2023' }],
+  references: { available: true, text: referenceDefaults.fr },
+})
+
+const emptyCV = (language: 'fr' | 'en'): CanadianCV => ({
+  language,
+  personalDetails: { firstName: '', lastName: '', currentPosition: '', email: '', phone: '', address: '', linkedIn: '', summary: '' },
+  experiences: [],
+  education: [],
+  skills: [],
+  interests: [],
+  references: { available: true, text: referenceDefaults[language] },
+})
+
+const withIds = <T extends { id?: string }>(items: T[] | undefined | null): T[] =>
+  (Array.isArray(items) ? items : []).map((item) => ({ ...item, id: item.id || uid() }))
+
+function toSaved({ cv, settings }: CanadianDoc) {
+  return { ...cv, settings }
+}
+
+function fromSaved(data: any): CanadianDoc {
+  const base = emptyCV(data?.language === 'en' ? 'en' : 'fr')
+  const s = data?.settings ?? {}
+  return {
+    cv: {
+      ...base,
+      personalDetails: { ...base.personalDetails, ...(data?.personalDetails ?? {}) },
+      experiences: withIds<CanadianCV['experiences'][number]>(data?.experiences).map((e) => ({
+        ...e,
+        achievements: Array.isArray(e.achievements) ? e.achievements : [],
+      })),
+      education: withIds(data?.education),
+      skills: withIds<CanadianCV['skills'][number]>(data?.skills).map((sk) => ({
+        ...sk,
+        skills: Array.isArray(sk.skills) ? sk.skills : [],
+      })),
+      interests: withIds(data?.interests),
+      references: { ...base.references, ...(data?.references ?? {}) },
+    },
+    settings: {
+      template: s.template && s.template in canadianTemplates ? s.template : defaultSettings.template,
+      accent: typeof s.accent === 'string' ? s.accent : defaultSettings.accent,
+      font: s.font && s.font in cvFonts ? s.font : defaultSettings.font,
+    },
+  }
+}
+
+const initialDoc = (): CanadianDoc => ({ cv: sampleCV(), settings: defaultSettings })
+const nameOf = (cv: CanadianCV) =>
+  [cv.personalDetails.firstName, cv.personalDetails.lastName].filter((v) => v?.trim()).join(' ')
+const docTitle = (doc: CanadianDoc) => `CV canadien de ${nameOf(doc.cv) || 'Sans titre'}`
 
 export default function CanadianBuilder() {
-  const [cv, setCV] = useState<CanadianCV>(defaultCV)
-  const [activeTab, setActiveTab] = useState('personal')
-  const cvPreviewRef = useRef<HTMLDivElement>(null)
-  const [isGenerating, setIsGenerating] = useState(false)
-  const [theme, setTheme] = useState('light')
+  const { doc, setDoc, hydrated, draftSaved, saving, save } = useCvPersistence<CanadianDoc>({
+    draftKey: 'cvdiali:cv-canadien:brouillon',
+    cvType: 'canadian',
+    builderPath: '/canadian-builder',
+    initial: initialDoc,
+    fromSaved,
+    toSaved,
+    title: docTitle,
+  })
+  const { cv, settings } = doc
 
-  useEffect(() => {
-    const handleResize = () => {
-      // Garde la fonction handleResize pour de futures utilisations si nécessaire
-    }
-    window.addEventListener('resize', handleResize)
-    return () => window.removeEventListener('resize', handleResize)
-  }, [])
+  const patch = useCallback(
+    <K extends keyof CanadianCV>(key: K, value: CanadianCV[K]) =>
+      setDoc((prev) => ({ ...prev, cv: { ...prev.cv, [key]: value } })),
+    [setDoc]
+  )
+  const setSettings = (next: Partial<CanadianSettings>) =>
+    setDoc((prev) => ({ ...prev, settings: { ...prev.settings, ...next } }))
 
-  const handleDownloadPdf = async () => {
-    const element = cvPreviewRef.current
-    if(element && !isGenerating){
-      setIsGenerating(true)
-      try {
-        // Créer un conteneur temporaire avec le thème appliqué
-        const container = document.createElement('div')
-        container.setAttribute('data-theme', theme)
-        container.style.width = '210mm'
-        container.style.margin = '0'
-        container.style.background = 'white'
-        
-        // Cloner l'élément du CV
-        const clone = element.cloneNode(true) as HTMLElement
-        container.appendChild(clone)
-        document.body.appendChild(container)
-
-        const canvas = await html2canvas(container, {
-          scale: 3,
-          useCORS: true,
-          allowTaint: true,
-          backgroundColor: null,
-          onclone: (clonedDoc) => {
-            const clonedElement = clonedDoc.querySelector('[data-cv-preview]') as HTMLElement
-            if (clonedElement) {
-              // Appliquer les styles calculés
-              const computedStyle = window.getComputedStyle(element)
-              clonedElement.style.cssText = computedStyle.cssText
-            }
-          }
-        })
-
-        // Nettoyer le conteneur temporaire
-        document.body.removeChild(container)
-
-        const imgData = canvas.toDataURL('image/png')
-
-        const pdf = new jsPDF({
-          orientation: "portrait",
-          unit: 'mm',
-          format: "a4",
-          compress: true
-        })
-        
-        const pdfWidth = pdf.internal.pageSize.getWidth()
-        const pdfHeight = (canvas.height * pdfWidth) / canvas.width 
-
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST')
-        pdf.save(`CV_${cv.personalDetails.firstName}_${cv.personalDetails.lastName}.pdf`)
-
-        const modal = document.getElementById('preview_modal') as HTMLDialogElement
-        if(modal){
-          modal.close()
-        }
-
-        confetti({
-          particleCount: 100,
-          spread: 70,
-          origin: {y: 0.6},
-          zIndex: 9999
-        })
-
-      } catch (error) {
-        console.error('Erreur lors de la génération du PDF:', error)
-      } finally {
-        setIsGenerating(false)
+  const setLanguage = (language: 'fr' | 'en') =>
+    setDoc((prev) => {
+      const refs = prev.cv.references
+      const other = language === 'fr' ? referenceDefaults.en : referenceDefaults.fr
+      return {
+        ...prev,
+        cv: {
+          ...prev.cv,
+          language,
+          references: refs.text === other ? { ...refs, text: referenceDefaults[language] } : refs,
+        },
       }
-    }
+    })
+
+  const resetTo = (kind: 'empty' | 'sample') => {
+    const message = kind === 'empty' ? 'Effacer tout le contenu du CV ?' : 'Remplacer votre contenu par l’exemple ?'
+    if (!window.confirm(message)) return
+    setDoc((prev) => ({ ...prev, cv: kind === 'empty' ? emptyCV(prev.cv.language) : sampleCV() }))
   }
 
+  const template = canadianTemplates[settings.template]
+  const colors = useMemo(() => buildColors(settings.accent), [settings.accent])
+  const layout = useMemo(() => template.build(cv, colors), [template, cv, colors])
+  const name = nameOf(cv)
+
   return (
-    <div className="min-w-[320px] max-w-full mx-auto px-1 sm:px-4 space-y-3">
-      <div className="flex flex-col space-y-3 max-w-full">
-        <h1 className="text-2xl sm:text-3xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent truncate">
-          {cv.language === 'fr' ? '' : ''}
-        </h1>
-        
-        {/* Navigation et contrôles */}
-        <div className="flex flex-col space-y-2 md:flex-row md:justify-between md:items-center">
-          <button
-            className="btn btn-ghost gap-1 hover:bg-base-200/50 w-full md:w-auto text-xs sm:text-sm h-7 min-h-[1.75rem]"
-            onClick={() => setCV(prev => ({
-              ...prev,
-              language: prev.language === 'fr' ? 'en' : 'fr'
-            }))}
-          >
-            <Languages className="w-3 h-3 sm:w-4 sm:h-4" />
-            {cv.language === 'fr' ? 'English' : 'Français'}
-          </button>
-
-          <div className="flex flex-col sm:flex-row items-center gap-2 w-full sm:w-auto">
-            <select 
-              className="select select-bordered w-full sm:w-auto text-xs sm:text-sm h-7 min-h-[1.75rem] px-2"
-              value={theme}
-              onChange={(e) => setTheme(e.target.value)}
+    <BuilderShell
+      title={name ? `CV canadien de ${name}` : 'Nouveau CV canadien'}
+      fileName={slugifyFileName(name)}
+      draftSaved={draftSaved}
+      hydrated={hydrated}
+      saving={saving}
+      onSave={save}
+      toolbarExtra={
+        <div className="inline-flex rounded-md border border-base-300 p-0.5" role="group" aria-label="Langue du CV">
+          {(['fr', 'en'] as const).map((lang) => (
+            <button
+              key={lang}
+              onClick={() => setLanguage(lang)}
+              className={`rounded px-2.5 py-1 text-xs font-semibold uppercase ${
+                cv.language === lang ? 'bg-primary text-primary-content' : 'text-base-content/60 hover:text-base-content'
+              }`}
+              title={lang === 'fr' ? 'CV en français' : 'CV en anglais'}
             >
-              {themes.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
+              {lang}
+            </button>
+          ))}
+        </div>
+      }
+      renderPreview={(scale, onPageCountChange) => (
+        <PaginatedDocument
+          layout={layout}
+          Frame={template.Frame}
+          bottomPadding={template.bottomPadding}
+          colors={colors}
+          fontClass={cvFonts[settings.font].className}
+          scale={scale}
+          onPageCountChange={onPageCountChange}
+        />
+      )}
+      contentPanel={
+        <div>
+          <Section title="Informations personnelles" defaultOpen>
+            <CanadianPersonalForm value={cv.personalDetails} onChange={(v) => patch('personalDetails', v)} />
+          </Section>
+          <Section title="Expériences" count={cv.experiences.length} defaultOpen>
+            <CanadianExperiencesEditor items={cv.experiences} onChange={(v) => patch('experiences', v)} lang={cv.language} />
+          </Section>
+          <Section title="Formations" count={cv.education.length}>
+            <CanadianEducationEditor items={cv.education} onChange={(v) => patch('education', v)} />
+          </Section>
+          <Section title="Compétences" count={cv.skills.length}>
+            <SkillCategoriesEditor items={cv.skills} onChange={(v) => patch('skills', v)} lang={cv.language} />
+          </Section>
+          <Section title="Centres d’intérêt" count={cv.interests.length}>
+            <InterestsEditor items={cv.interests} onChange={(v) => patch('interests', v)} />
+          </Section>
+          <Section title="Références">
+            <ReferencesForm value={cv.references} onChange={(v) => patch('references', v)} lang={cv.language} />
+          </Section>
+          <div className="flex flex-wrap gap-2 px-6 py-6 pb-10">
+            <button
+              onClick={() => resetTo('empty')}
+              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs text-base-content/60 hover:bg-base-200 hover:text-base-content"
+            >
+              <RotateCcw className="h-3.5 w-3.5" /> Repartir de zéro
+            </button>
+            <button
+              onClick={() => resetTo('sample')}
+              className="rounded-md px-3 py-1.5 text-xs text-base-content/60 hover:bg-base-200 hover:text-base-content"
+            >
+              Charger l’exemple
+            </button>
+          </div>
+        </div>
+      }
+      designPanel={
+        <DesignPanel
+          templates={canadianTemplateList.map((t) => ({ id: t.id, name: t.name, description: t.description, thumbnail: t.thumbnail }))}
+          template={settings.template}
+          onTemplate={(id) => setSettings({ template: id })}
+          accent={settings.accent}
+          onAccent={(accent) => setSettings({ accent })}
+          font={settings.font}
+          onFont={(font) => setSettings({ font })}
+        >
+          <div>
+            <h3 className="mb-3 text-sm font-semibold">Langue du CV</h3>
+            <div className="grid grid-cols-2 gap-2">
+              {(['fr', 'en'] as const).map((lang) => (
+                <button
+                  key={lang}
+                  onClick={() => setLanguage(lang)}
+                  className={`rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${
+                    cv.language === lang ? 'border-primary ring-2 ring-primary/20' : 'border-base-300 hover:border-base-content/30'
+                  }`}
+                >
+                  {lang === 'fr' ? 'Français' : 'English'}
+                  <span className="block text-xs text-base-content/50">
+                    {lang === 'fr' ? 'Québec, Nouveau-Brunswick…' : 'Ontario, Colombie-Britannique…'}
+                  </span>
+                </button>
               ))}
-            </select>
-
-            <div className="flex gap-1 sm:gap-2 w-full sm:w-auto">
-              <button
-                onClick={() => {
-                  const modal = document.getElementById('preview_modal') as HTMLDialogElement
-                  modal?.showModal()
-                }}
-                className="btn btn-primary gap-1 flex-1 sm:flex-initial h-7 min-h-[1.75rem] text-xs sm:text-sm px-2"
-              >
-                <Eye className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="truncate">{cv.language === 'fr' ? 'Aperçu' : 'Preview'}</span>
-              </button>
-
-              <button
-                onClick={handleDownloadPdf}
-                disabled={isGenerating}
-                className="btn btn-primary gap-1 flex-1 sm:flex-initial h-7 min-h-[1.75rem] text-xs sm:text-sm px-2"
-              >
-                <FileText className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="truncate">{cv.language === 'fr' ? 'PDF' : 'PDF'}</span>
-              </button>
-
-              <Link 
-                href="/"
-                className="btn btn-ghost gap-1 flex-1 sm:flex-initial h-7 min-h-[1.75rem] text-xs sm:text-sm px-2"
-              >
-                <Home className="w-3 h-3 sm:w-4 sm:h-4" />
-                <span className="truncate">{cv.language === 'fr' ? 'Accueil' : 'Home'}</span>
-              </Link>
             </div>
+            <p className="mt-2 text-xs text-base-content/50">
+              Les titres de sections et les dates sont traduits. Votre texte reste tel que vous l’avez saisi.
+            </p>
           </div>
-        </div>
-      </div>
-
-      <div className="grid lg:grid-cols-[300px_1fr] gap-3 max-w-full">
-        <div className="space-y-4 order-2 lg:order-1">
-          <div className="flex justify-between items-center mb-2">
-            <h2 className="text-lg sm:text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-              {cv.language === 'fr' ? 'Informations' : 'Information'}
-            </h2>
-          </div>
-
-          {/* Tabs avec effet de verre */}
-          <div className="flex gap-1 mb-4 overflow-x-auto pb-1 -mx-1 px-1 scrollbar-none">
-            {tabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`
-                  px-3 py-1 rounded-full transition-all whitespace-nowrap text-xs sm:text-sm
-                  ${activeTab === tab.id 
-                    ? 'bg-primary text-primary-content shadow-lg' 
-                    : 'hover:bg-base-200/50'
-                  }
-                `}
-              >
-                {cv.language === 'fr' ? tab.labelFr : tab.labelEn}
-              </button>
-            ))}
-          </div>
-
-          {activeTab === 'personal' && (
-            <PersonalDetailsForm
-              data={cv.personalDetails}
-              onChange={(data) => setCV({ ...cv, personalDetails: data })}
-              language={cv.language}
-            />
-          )}
-          {activeTab === 'experience' && (
-            <ExperienceForm
-              experiences={cv.experiences}
-              onChange={(experiences) => setCV({ ...cv, experiences })}
-              language={cv.language}
-            />
-          )}
-          {activeTab === 'education' && (
-            <EducationForm
-              education={cv.education}
-              onChange={(education) => setCV({ ...cv, education })}
-              language={cv.language}
-            />
-          )}
-          {activeTab === 'skills' && (
-            <SkillsForm
-              skills={cv.skills}
-              onChange={(skills) => setCV({ ...cv, skills })}
-              language={cv.language}
-            />
-          )}
-        </div>
-
-        {/* Prévisualisation uniquement sur desktop */}
-        <div className="hidden lg:block relative order-1 lg:order-2">
-          <div className="lg:sticky lg:top-4">
-            <div className="flex justify-between items-center mb-4">
-              <h2 className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                {cv.language === 'fr' ? 'Prévisualisation' : 'Preview'}
-              </h2>
-            </div>
-            <div 
-              ref={cvPreviewRef}
-              data-cv-preview 
-              data-theme={theme}
-              className="bg-base-100 w-full lg:w-[210mm] mx-auto overflow-x-auto"
-            >
-              <CVPreview cv={cv} theme={theme} />
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <dialog id="preview_modal" className="modal">
-        <div className="modal-box w-[95%] max-w-5xl max-h-[90vh] p-2 sm:p-6 overflow-hidden">
-          <h3 className="font-bold text-lg mb-4">
-            {cv.language === 'fr' ? 'Prévisualisation de votre CV' : 'Preview your Resume'}
-          </h3>
-          <div 
-            className="bg-base-100 w-full overflow-x-auto max-h-[calc(90vh-12rem)] overflow-y-auto"
-            data-theme={theme}
-          >
-            <CVPreview cv={cv} theme={theme} />
-          </div>
-          <div className="modal-action">
-            <form method="dialog" className="flex gap-2">
-              <button className="btn">
-                {cv.language === 'fr' ? 'Fermer' : 'Close'}
-              </button>
-              <button 
-                className="btn btn-primary" 
-                onClick={handleDownloadPdf}
-                disabled={isGenerating}
-              >
-                <FileText className="w-4 h-4" />
-                {cv.language === 'fr' ? 'Télécharger PDF' : 'Download PDF'}
-              </button>
-            </form>
-          </div>
-        </div>
-      </dialog>
-    </div>
+        </DesignPanel>
+      }
+    />
   )
 }

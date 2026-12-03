@@ -2,15 +2,12 @@
 
 import { useState, useEffect } from 'react'
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
-import { FileText, Briefcase, Star } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { useToolResults, ToolResult } from '@/hooks/useToolResults';
 
 interface DashboardStats {
   totalCVs: number
-  totalApplications: number
-  totalFavorites: number
 }
 
 interface CV {
@@ -23,15 +20,11 @@ interface CV {
 
 export default function DashboardPage() {
   const [stats, setStats] = useState<DashboardStats>({
-    totalCVs: 0,
-    totalApplications: 0,
-    totalFavorites: 0
+    totalCVs: 0
   })
   const [loading, setLoading] = useState(true)
   const [cvs, setCvs] = useState<CV[]>([])
   const supabase = createClientComponentClient()
-  const { getToolResults } = useToolResults();
-  const [coverLetters, setCoverLetters] = useState<ToolResult[]>([]);
 
   useEffect(() => {
     const fetchStats = async () => {
@@ -39,26 +32,12 @@ export default function DashboardPage() {
         const { data: { user } } = await supabase.auth.getUser()
         if (!user) return
 
-        const [cvs, applications, favorites] = await Promise.all([
-          supabase
-            .from('user_cvs')
-            .select('id', { count: 'exact' })
-            .eq('user_id', user.id),
-          supabase
-            .from('job_applications')
-            .select('id', { count: 'exact' })
-            .eq('user_id', user.id),
-          supabase
-            .from('job_favorites')
-            .select('id', { count: 'exact' })
-            .eq('user_id', user.id)
-        ])
+        const cvs = await supabase
+          .from('user_cvs')
+          .select('id', { count: 'exact' })
+          .eq('user_id', user.id)
 
-        setStats({
-          totalCVs: cvs.count || 0,
-          totalApplications: applications.count || 0,
-          totalFavorites: favorites.count || 0
-        })
+        setStats({ totalCVs: cvs.count || 0 })
       } catch (error) {
         console.error('Erreur lors du chargement des statistiques:', error)
       } finally {
@@ -86,14 +65,8 @@ export default function DashboardPage() {
       }
     }
 
-    const fetchCoverLetters = async () => {
-      const results = await getToolResults('Lettre de motivation');
-      setCoverLetters(results);
-    };
-
     fetchStats()
     fetchCvs()
-    fetchCoverLetters()
   }, [supabase])
 
   const stats_cards = [
@@ -102,24 +75,8 @@ export default function DashboardPage() {
       value: stats.totalCVs,
       icon: FileText,
       href: '/dashboard/cvs',
-      color: 'text-blue-500',
-      bgColor: 'bg-blue-500/10'
-    },
-    {
-      name: 'Candidatures',
-      value: stats.totalApplications,
-      icon: Briefcase,
-      href: '/dashboard/applications',
-      color: 'text-green-500',
-      bgColor: 'bg-green-500/10'
-    },
-    {
-      name: 'Offres sauvegardées',
-      value: stats.totalFavorites,
-      icon: Star,
-      href: '/favoris',
-      color: 'text-amber-500',
-      bgColor: 'bg-amber-500/10'
+      color: 'text-primary',
+      bgColor: 'bg-brand-50'
     }
   ]
 
@@ -207,7 +164,7 @@ export default function DashboardPage() {
                       {cv.title}
                     </h3>
                     <p className="text-sm text-base-content/60">
-                      {cv.type}
+                      {cv.type === 'canadian' ? 'CV canadien' : cv.type === 'europass' ? 'CV européen' : 'CV classique'}
                     </p>
                   </div>
                   <span 
@@ -227,7 +184,7 @@ export default function DashboardPage() {
                   </p>
                   <div className="flex space-x-2">
                     <Link
-                      href={`/builder?id=${cv.id}`}
+                      href={`${cv.type === 'canadian' ? '/canadian-builder' : cv.type === 'europass' ? '/cv-europeen' : '/builder'}?id=${cv.id}`}
                       className="text-xs px-3 py-1.5 bg-primary/10 text-primary rounded-full hover:bg-primary/20 transition-colors"
                     >
                       Modifier
@@ -258,55 +215,6 @@ export default function DashboardPage() {
         )}
       </div>
 
-      <div className="mt-12">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold">Lettres de Motivation</h2>
-          {coverLetters.length > 0 && (
-            <Link 
-              href="/outils/resultats" 
-              className="text-blue-600 hover:underline text-sm"
-            >
-              Voir tous les résultats
-            </Link>
-          )}
-        </div>
-        {coverLetters.length === 0 ? (
-          <p className="text-gray-500">Aucune lettre sauvegardée</p>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {coverLetters.slice(0, 3).map((letter) => (
-              <div 
-                key={letter.id} 
-                className="bg-white border rounded-lg p-4 shadow-sm"
-              >
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm text-gray-500">
-                    {new Date(letter.created_at).toLocaleDateString()}
-                  </span>
-                  <button
-                    onClick={() => navigator.clipboard.writeText(letter.result_data)}
-                    className="text-blue-500 hover:text-blue-600 text-sm"
-                  >
-                    Copier
-                  </button>
-                </div>
-                <p className="text-sm text-gray-700 line-clamp-3">
-                  {letter.result_data.length > 150 
-                    ? letter.result_data.substring(0, 150) + '...' 
-                    : letter.result_data}
-                </p>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
-
-      {/* Section des candidatures récentes */}
-      <div className="mt-12">
-        <h2 className="text-xl font-semibold mb-6">Candidatures récentes</h2>
-         <p>A venir ...</p>
-        {/* Liste des candidatures à implémenter */}
-      </div>
     </div>
   )
 }

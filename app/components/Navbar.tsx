@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
-import { LogIn, LogOut, Menu, User, Briefcase } from 'lucide-react'
+import { LogOut, Menu, X } from 'lucide-react'
 import AuthModal from './auth/AuthModal'
 import { useToast } from '../hooks/useToast'
 
@@ -32,9 +32,13 @@ export default function Navbar() {
     return () => subscription.unsubscribe()
   }, [supabase.auth])
 
+  useEffect(() => {
+    setIsMenuOpen(false)
+  }, [pathname])
+
   const handleSignOut = async () => {
     const { error } = await supabase.auth.signOut()
-    
+
     if (error) {
       toast({
         title: 'Erreur',
@@ -52,169 +56,138 @@ export default function Navbar() {
   const openAuthModal = (view: 'signin' | 'signup') => {
     setAuthView(view)
     setIsAuthModalOpen(true)
+    setIsMenuOpen(false)
   }
 
   const navigation = [
     { name: 'CV Classique', href: '/builder' },
     { name: 'CV Canadien', href: '/canadian-builder' },
-    { name: 'Jobs', href: '/jobs' },
-    { name: 'Outils', href: '/outils' },
-    { name: 'Blog', href: '/blog' },
-    ...(user ? [
-      { name: 'Favoris', href: '/favoris' },
-      { name: 'Tableau de bord', href: '/dashboard' },
-      ...(user.email === 'admin@cvdiali.com' ? [
-        { 
-          name: 'Admin', 
-          href: '/admin/jobs',
-          icon: Briefcase 
-        }
-      ] : [])
-    ] : []),
+    { name: 'CV Européen', href: '/cv-europeen' },
+    { name: 'Entretien visa', href: '/visa-interview' },
+    ...(user ? [{ name: 'Tableau de bord', href: '/dashboard' }] : []),
   ]
 
-  return (
-    <nav className="bg-base-100 border-b border-base-200 sticky top-0 z-40">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between h-16">
-          {/* Logo et liens de navigation */}
-          <div className="flex">
-            <Link href="/" className="flex items-center">
-              <span className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-                CV DIALI
-              </span>
-            </Link>
-            <div className="hidden sm:ml-6 sm:flex sm:space-x-4">
-              {navigation.map((item) => (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={`inline-flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-lg ${
-                    pathname === item.href
-                      ? 'bg-primary/10 text-primary'
-                      : 'text-base-content hover:bg-base-200 hover:text-primary'
-                  }`}
-                >
-                  {item.icon && <item.icon className="w-4 h-4" />}
-                  {item.name}
-                </Link>
-              ))}
-            </div>
-          </div>
+  const isActive = (href: string) => pathname === href || pathname?.startsWith(`${href}/`)
 
-          {/* Boutons d'authentification */}
-          <div className="hidden sm:ml-6 sm:flex sm:items-center sm:space-x-4">
+  return (
+    <header className="sticky top-0 z-40 border-b border-base-300/70 bg-base-100/90 backdrop-blur supports-[backdrop-filter]:bg-base-100/75">
+      <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center gap-10">
+          <Link href="/" className="flex items-center gap-2.5" aria-label="CV Diali, accueil">
+            <span className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-sm font-semibold text-primary-content">
+              CV
+            </span>
+            <span className="text-[15px] font-semibold tracking-tight text-base-content">
+              Diali
+            </span>
+          </Link>
+
+          <div className="hidden items-center gap-1 md:flex">
+            {navigation.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`rounded-md px-3 py-2 text-sm transition-colors ${
+                  isActive(item.href)
+                    ? 'font-medium text-base-content'
+                    : 'text-base-content/60 hover:text-base-content'
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
+        </div>
+
+        <div className="hidden items-center gap-2 md:flex">
+          {user ? (
+            <button
+              onClick={handleSignOut}
+              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm text-base-content/70 transition-colors hover:text-base-content"
+            >
+              <LogOut className="h-4 w-4" />
+              Déconnexion
+            </button>
+          ) : (
+            <>
+              <button
+                onClick={() => openAuthModal('signin')}
+                className="rounded-md px-3 py-2 text-sm text-base-content/70 transition-colors hover:text-base-content"
+              >
+                Connexion
+              </button>
+              <button
+                onClick={() => openAuthModal('signup')}
+                className="rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-content transition-colors hover:bg-brand-800"
+              >
+                Créer un compte
+              </button>
+            </>
+          )}
+        </div>
+
+        <button
+          onClick={() => setIsMenuOpen(!isMenuOpen)}
+          className="inline-flex items-center justify-center rounded-md p-2 text-base-content/70 hover:bg-base-200 md:hidden"
+          aria-label={isMenuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          aria-expanded={isMenuOpen}
+        >
+          {isMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </nav>
+
+      {isMenuOpen && (
+        <div className="border-t border-base-300/70 bg-base-100 md:hidden">
+          <div className="mx-auto max-w-6xl space-y-1 px-4 py-3">
+            {navigation.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`block rounded-md px-3 py-2 text-sm ${
+                  isActive(item.href)
+                    ? 'bg-base-200 font-medium text-base-content'
+                    : 'text-base-content/70 hover:bg-base-200'
+                }`}
+              >
+                {item.name}
+              </Link>
+            ))}
+          </div>
+          <div className="mx-auto flex max-w-6xl gap-2 border-t border-base-300/70 px-4 py-3">
             {user ? (
               <button
                 onClick={handleSignOut}
-                className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium 
-                  text-base-content hover:bg-base-200 focus:outline-none focus:ring-2 
-                  focus:ring-offset-2 focus:ring-primary"
+                className="flex-1 rounded-md border border-base-300 px-3 py-2 text-sm text-base-content"
               >
-                <LogOut className="w-4 h-4 mr-2" />
                 Déconnexion
               </button>
             ) : (
               <>
                 <button
                   onClick={() => openAuthModal('signin')}
-                  className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium 
-                    text-base-content hover:bg-base-200 focus:outline-none focus:ring-2 
-                    focus:ring-offset-2 focus:ring-primary"
+                  className="flex-1 rounded-md border border-base-300 px-3 py-2 text-sm text-base-content"
                 >
-                  <LogIn className="w-4 h-4 mr-2" />
                   Connexion
                 </button>
                 <button
                   onClick={() => openAuthModal('signup')}
-                  className="inline-flex items-center px-4 py-2 rounded-lg text-sm font-medium 
-                    bg-primary text-primary-content hover:opacity-90 focus:outline-none 
-                    focus:ring-2 focus:ring-offset-2 focus:ring-primary"
+                  className="flex-1 rounded-md bg-primary px-3 py-2 text-sm font-medium text-primary-content"
                 >
-                  <User className="w-4 h-4 mr-2" />
-                  Inscription
+                  Créer un compte
                 </button>
               </>
             )}
           </div>
-
-          {/* Menu mobile */}
-          <div className="flex items-center sm:hidden">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-lg text-base-content 
-                hover:bg-base-200 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-primary"
-            >
-              <Menu className="w-6 h-6" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Menu mobile */}
-      {isMenuOpen && (
-        <div className="sm:hidden">
-          <div className="pt-2 pb-3 space-y-1">
-            {navigation.map((item) => (
-              <Link
-                key={item.name}
-                href={item.href}
-                className={`block px-3 py-2 text-base font-medium ${
-                  pathname === item.href
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-base-content hover:bg-base-200 hover:text-primary'
-                }`}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <div className="flex items-center gap-2">
-                  {item.icon && <item.icon className="w-4 h-4" />}
-                  {item.name}
-                </div>
-              </Link>
-            ))}
-          </div>
-          {!user && (
-            <div className="pt-4 pb-3 border-t border-base-200">
-              <div className="space-y-1">
-                <button
-                  onClick={() => {
-                    setIsMenuOpen(false)
-                    openAuthModal('signin')
-                  }}
-                  className="block w-full px-3 py-2 text-base font-medium text-left 
-                    text-base-content hover:bg-base-200"
-                >
-                  <div className="flex items-center">
-                    <LogIn className="w-5 h-5 mr-3" />
-                    Connexion
-                  </div>
-                </button>
-                <button
-                  onClick={() => {
-                    setIsMenuOpen(false)
-                    openAuthModal('signup')
-                  }}
-                  className="block w-full px-3 py-2 text-base font-medium text-left 
-                    text-base-content hover:bg-base-200"
-                >
-                  <div className="flex items-center">
-                    <User className="w-5 h-5 mr-3" />
-                    Inscription
-                  </div>
-                </button>
-              </div>
-            </div>
-          )}
         </div>
       )}
 
       {isAuthModalOpen && (
-        <AuthModal 
-          isOpen={isAuthModalOpen} 
+        <AuthModal
+          isOpen={isAuthModalOpen}
           onClose={() => setIsAuthModalOpen(false)}
           defaultView={authView}
         />
       )}
-    </nav>
+    </header>
   )
 }

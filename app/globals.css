@@ -75,3 +75,49 @@
     transform: scale(1);
   }
 }
+/* ------------------------------------------------------------------ */
+/* CV : pages taille réelle pour l'export PDF et l'impression          */
+/* ------------------------------------------------------------------ */
+.cv-export-root {
+  position: absolute;
+  left: -20000px;
+  top: 0;
+  pointer-events: none;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body:has(.cv-export-root) {
+    background: #fff !important;
+  }
+
+  body:has(.cv-export-root) > *:not(.cv-export-root) {
+    display: none !important;
+  }
+
+  .cv-export-root {
+    position: static;
+    left: auto;
+  }
+
+  .cv-export-root .cv-page {
+    break-after: page;
+    page-break-after: always;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cv-export-root .cv-page * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .cv-export-root .cv-page:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+}

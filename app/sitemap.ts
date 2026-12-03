@@ -3,33 +3,24 @@ import { MetadataRoute } from 'next'
 export default function sitemap(): MetadataRoute.Sitemap {
   const baseUrl = 'https://cvdiali.com'
   
-  // Routes principales
-  const mainRoutes = [
+  const routes = [
     '',
-    '/outils',
-    '/blog',
+    '/builder',
+    '/canadian-builder',
+    '/cv-europeen',
+    '/visa-interview',
+    '/guides/cv-canadien',
+    '/guides/visa-etudiant',
     '/immigration',
+    '/contact',
     '/confidentialite',
-  ].map(route => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: 'daily' as const,
-    priority: route === '' ? 1 : 0.8,
-  }))
+    '/conditions',
+  ]
 
-  // Routes des outils
-  const toolRoutes = [
-    '/outils/analyseur-cv',
-    '/outils/lettre-motivation',
-    '/outils/entretien',
-    '/outils/tcf',
-    '/outils/visa-interview',
-  ].map(route => ({
+  return routes.map(route => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
     changeFrequency: 'weekly' as const,
-    priority: 0.7,
+    priority: route === '' ? 1 : 0.8,
   }))
-
-  return [...mainRoutes, ...toolRoutes]
 }

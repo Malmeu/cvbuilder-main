@@ -10,6 +10,7 @@ export interface CanadianPersonalDetails {
 }
 
 export interface CanadianExperience {
+  id?: string;
   position: string;
   company: string;
   address: string;
@@ -20,6 +21,7 @@ export interface CanadianExperience {
 }
 
 export interface CanadianEducation {
+  id?: string;
   diploma: string;
   institution: string;
   address: string;
@@ -29,11 +31,13 @@ export interface CanadianEducation {
 }
 
 export interface CanadianSkill {
+  id?: string;
   category: string; // ex: "Langues", "Compétences techniques", etc.
   skills: string[];
 }
 
 export interface CanadianInterest {
+  id?: string;
   name: string;
   description?: string;
 }

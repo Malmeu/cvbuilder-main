@@ -72,7 +72,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="fr" data-theme="light" suppressHydrationWarning>
+    <html lang="fr" data-theme="cvdiali" suppressHydrationWarning>
       <head>
         {/* Google AdSense */}
         <Script
@@ -129,7 +129,7 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased min-h-screen flex flex-col bg-gray-50`}>
+      <body className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased min-h-screen flex flex-col bg-base-100 text-base-content`}>
         <Navbar />
         <main className="flex-grow pt-0">
           {children}
