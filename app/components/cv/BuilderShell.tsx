@@ -10,6 +10,50 @@ import { accentPalette } from './theme'
 import TemplateThumbnail, { type ThumbnailId } from './TemplateThumbnail'
 import { exportCvToPdf } from './exportPdf'
 import { PAGE_WIDTH } from './types'
+import { useT } from '@/lib/i18n/LanguageProvider'
+import { motion, AnimatePresence } from 'framer-motion'
+
+const shellText = {
+  fr: {
+    error: 'Erreur', loadError: 'Impossible de charger ce CV.', loginRequired: 'Connexion requise',
+    loginRequiredText: 'Connectez-vous pour enregistrer ce CV dans votre compte. Votre brouillon est conservé.',
+    saved: 'CV enregistré', savedText: 'Retrouvez-le dans votre tableau de bord.', saveError: 'Impossible d’enregistrer le CV.',
+    template: 'Modèle', color: 'Couleur', customColor: 'Couleur personnalisée', font: 'Police',
+    fontHints: { inter: 'Moderne', lora: 'Élégante', montserrat: 'Affirmée' } as Record<string, string>,
+    pdfError: 'Le PDF n’a pas pu être généré.', edit: 'Éditer', preview: 'Aperçu',
+    draftSaved: 'Brouillon enregistré sur cet appareil', saving: 'Enregistrement…',
+    pages: (n: number) => `${n} page${n > 1 ? 's' : ''}`,
+    zoomOut: 'Réduire', zoomIn: 'Agrandir', fit: 'Ajuster à la largeur',
+    printTitle: 'Imprimer ou enregistrer en PDF texte (lisible par les ATS)', print: 'Imprimer', save: 'Enregistrer',
+    content: 'Contenu', design: 'Mise en page',
+  },
+  en: {
+    error: 'Error', loadError: 'This CV could not be loaded.', loginRequired: 'Sign-in required',
+    loginRequiredText: 'Sign in to save this CV to your account. Your draft is kept.',
+    saved: 'CV saved', savedText: 'You will find it in your dashboard.', saveError: 'The CV could not be saved.',
+    template: 'Template', color: 'Colour', customColor: 'Custom colour', font: 'Font',
+    fontHints: { inter: 'Modern', lora: 'Elegant', montserrat: 'Bold' } as Record<string, string>,
+    pdfError: 'The PDF could not be generated.', edit: 'Edit', preview: 'Preview',
+    draftSaved: 'Draft saved on this device', saving: 'Saving…',
+    pages: (n: number) => `${n} page${n > 1 ? 's' : ''}`,
+    zoomOut: 'Zoom out', zoomIn: 'Zoom in', fit: 'Fit to width',
+    printTitle: 'Print or save as a text PDF (readable by ATS)', print: 'Print', save: 'Save',
+    content: 'Content', design: 'Layout',
+  },
+  ar: {
+    error: 'خطأ', loadError: 'تعذّر تحميل هذه السيرة.', loginRequired: 'تسجيل الدخول مطلوب',
+    loginRequiredText: 'سجّل الدخول لحفظ هذه السيرة في حسابك. مسودتك محفوظة.',
+    saved: 'تم حفظ السيرة', savedText: 'ستجدها في لوحة التحكم.', saveError: 'تعذّر حفظ السيرة.',
+    template: 'النموذج', color: 'اللون', customColor: 'لون مخصص', font: 'الخط',
+    fontHints: { inter: 'عصري', lora: 'أنيق', montserrat: 'جريء' } as Record<string, string>,
+    pdfError: 'تعذّر إنشاء ملف PDF.', edit: 'تحرير', preview: 'معاينة',
+    draftSaved: 'المسودة محفوظة على هذا الجهاز', saving: 'جارٍ الحفظ…',
+    pages: (n: number) => `${n} ${n > 1 ? 'صفحات' : 'صفحة'}`,
+    zoomOut: 'تصغير', zoomIn: 'تكبير', fit: 'ملاءمة العرض',
+    printTitle: 'اطبع أو احفظ كملف PDF نصي (مقروء من أنظمة ATS)', print: 'طباعة', save: 'حفظ',
+    content: 'المحتوى', design: 'التصميم',
+  },
+}
 
 /* ------------------------------------------------------------------ */
 /* Persistance : brouillon local + enregistrement dans le compte        */
@@ -31,6 +75,7 @@ export function useCvPersistence<T>(options: PersistenceOptions<T>) {
   const supabase = createClientComponentClient()
   const router = useRouter()
   const { toast } = useToast()
+  const L = useT(shellText)
 
   const [doc, setDoc] = useState<T>(initial)
   const [hydrated, setHydrated] = useState(false)
@@ -55,7 +100,7 @@ export function useCvPersistence<T>(options: PersistenceOptions<T>) {
             setHydrated(true)
             return
           }
-          toast({ title: 'Erreur', description: 'Impossible de charger ce CV.', variant: 'destructive' })
+          toast({ title: L.error, description: L.loadError, variant: 'destructive' })
         }
       }
       try {
@@ -92,8 +137,8 @@ export function useCvPersistence<T>(options: PersistenceOptions<T>) {
     const { data: { session } } = await supabase.auth.getSession()
     if (!session) {
       toast({
-        title: 'Connexion requise',
-        description: 'Connectez-vous pour enregistrer ce CV dans votre compte. Votre brouillon est conservé.',
+        title: L.loginRequired,
+        description: L.loginRequiredText,
       })
       router.push('/auth/signin')
       return
@@ -115,10 +160,10 @@ export function useCvPersistence<T>(options: PersistenceOptions<T>) {
         setCvId(String(data.id))
         router.replace(`${builderPath}?id=${data.id}`)
       }
-      toast({ title: 'CV enregistré', description: 'Retrouvez-le dans votre tableau de bord.' })
+      toast({ title: L.saved, description: L.savedText })
     } catch (error: any) {
       console.error('Erreur lors de la sauvegarde :', error)
-      toast({ title: 'Erreur', description: error.message || 'Impossible d’enregistrer le CV.', variant: 'destructive' })
+      toast({ title: L.error, description: error.message || L.saveError, variant: 'destructive' })
     } finally {
       setSaving(false)
     }
@@ -148,7 +193,7 @@ export function Section({
       <button
         type="button"
         onClick={() => setOpen(!open)}
-        className="flex w-full items-center justify-between px-6 py-4 text-left"
+        className="flex w-full items-center justify-between px-6 py-4 text-start transition-colors hover:bg-base-200/40"
         aria-expanded={open}
       >
         <span className="flex items-center gap-2 text-sm font-semibold">
@@ -159,7 +204,19 @@ export function Section({
         </span>
         <ChevronDown className={`h-4 w-4 text-base-content/40 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      {open && <div className="px-6 pb-6">{children}</div>}
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="px-6 pb-6">{children}</div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   )
 }
@@ -183,19 +240,22 @@ export function DesignPanel<Id extends string>({
   onFont: (value: FontId) => void
   children?: React.ReactNode
 }) {
+  const L = useT(shellText)
   return (
     <div className="space-y-8 px-6 py-6 pb-10">
       {children}
       <div>
-        <h3 className="mb-3 text-sm font-semibold">Modèle</h3>
+        <h3 className="mb-3 text-sm font-semibold">{L.template}</h3>
         <div className="grid grid-cols-2 gap-3">
           {templates.map((t) => {
             const active = template === t.id
             return (
-              <button
+              <motion.button
                 key={t.id}
                 onClick={() => onTemplate(t.id)}
-                className={`overflow-hidden rounded-lg border text-left transition-all ${
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.98 }}
+                className={`overflow-hidden rounded-lg border text-start transition-colors ${
                   active ? 'border-primary ring-2 ring-primary/20' : 'border-base-300 hover:border-base-content/30'
                 }`}
               >
@@ -211,14 +271,14 @@ export function DesignPanel<Id extends string>({
                   </div>
                   <p className="mt-0.5 text-xs leading-snug text-base-content/55">{t.description}</p>
                 </div>
-              </button>
+              </motion.button>
             )
           })}
         </div>
       </div>
 
       <div>
-        <h3 className="mb-3 text-sm font-semibold">Couleur</h3>
+        <h3 className="mb-3 text-sm font-semibold">{L.color}</h3>
         <div className="flex flex-wrap items-center gap-2.5">
           {accentPalette.map((c) => (
             <button
@@ -234,7 +294,7 @@ export function DesignPanel<Id extends string>({
           ))}
           <label
             className="relative flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-dashed border-base-content/30 text-base-content/50 hover:text-base-content"
-            title="Couleur personnalisée"
+            title={L.customColor}
           >
             <Plus className="h-4 w-4" />
             <input
@@ -248,7 +308,7 @@ export function DesignPanel<Id extends string>({
       </div>
 
       <div>
-        <h3 className="mb-3 text-sm font-semibold">Police</h3>
+        <h3 className="mb-3 text-sm font-semibold">{L.font}</h3>
         <div className="grid grid-cols-3 gap-2">
           {(Object.keys(cvFonts) as FontId[]).map((id) => {
             const f = cvFonts[id]
@@ -257,13 +317,13 @@ export function DesignPanel<Id extends string>({
               <button
                 key={id}
                 onClick={() => onFont(id)}
-                className={`rounded-lg border px-3 py-3 text-left transition-colors ${
+                className={`rounded-lg border px-3 py-3 text-start transition-colors ${
                   active ? 'border-primary ring-2 ring-primary/20' : 'border-base-300 hover:border-base-content/30'
                 }`}
               >
                 <div className={`text-xl ${f.className}`}>Aa</div>
                 <div className="mt-1 text-xs font-medium">{f.label}</div>
-                <div className="text-xs text-base-content/50">{f.hint}</div>
+                <div className="text-xs text-base-content/50">{L.fontHints[id] ?? f.hint}</div>
               </button>
             )
           })}
@@ -301,6 +361,7 @@ export function BuilderShell({
   renderPreview: (scale: number, onPageCountChange: (count: number) => void) => React.ReactNode
 }) {
   const { toast } = useToast()
+  const L = useT(shellText)
   const [tab, setTab] = useState<'content' | 'design'>('content')
   const [mobileView, setMobileView] = useState<'edit' | 'preview'>('edit')
   const [zoom, setZoom] = useState<number | null>(null)
@@ -331,7 +392,7 @@ export function BuilderShell({
       await exportCvToPdf(fileName)
     } catch (error) {
       console.error('Erreur lors de la génération du PDF :', error)
-      toast({ title: 'Erreur', description: 'Le PDF n’a pas pu être généré.', variant: 'destructive' })
+      toast({ title: L.error, description: L.pdfError, variant: 'destructive' })
     } finally {
       setExporting(false)
     }
@@ -346,19 +407,19 @@ export function BuilderShell({
         <div className="flex min-w-0 items-center gap-3">
           <div className="inline-flex rounded-md border border-base-300 p-0.5 lg:hidden">
             <button onClick={() => setMobileView('edit')} className={toggle(mobileView === 'edit')}>
-              <PenLine className="h-3.5 w-3.5" /> Éditer
+              <PenLine className="h-3.5 w-3.5" /> {L.edit}
             </button>
             <button onClick={() => setMobileView('preview')} className={toggle(mobileView === 'preview')}>
-              <Eye className="h-3.5 w-3.5" /> Aperçu
+              <Eye className="h-3.5 w-3.5" /> {L.preview}
             </button>
           </div>
           <div className="hidden min-w-0 lg:block">
             <div className="truncate text-sm font-semibold">{title}</div>
             <div className="flex items-center gap-1 text-xs text-base-content/50">
               {draftSaved && <Check className="h-3 w-3" />}
-              {draftSaved ? 'Brouillon enregistré sur cet appareil' : 'Enregistrement…'}
+              {draftSaved ? L.draftSaved : L.saving}
               <span className="mx-1">·</span>
-              {pageCount} page{pageCount > 1 ? 's' : ''}
+              {L.pages(pageCount)}
             </div>
           </div>
         </div>
@@ -366,27 +427,27 @@ export function BuilderShell({
         <div className="flex items-center gap-2">
           {toolbarExtra}
           <div className="hidden items-center rounded-md border border-base-300 xl:flex">
-            <button onClick={() => changeZoom(-0.1)} className="p-2 text-base-content/60 hover:text-base-content" aria-label="Réduire">
+            <button onClick={() => changeZoom(-0.1)} className="p-2 text-base-content/60 hover:text-base-content" aria-label={L.zoomOut}>
               <Minus className="h-3.5 w-3.5" />
             </button>
             <button
               onClick={() => setZoom(null)}
               className="min-w-[3.5rem] text-xs tabular-nums text-base-content/70 hover:text-base-content"
-              title="Ajuster à la largeur"
+              title={L.fit}
             >
               {Math.round(scale * 100)} %
             </button>
-            <button onClick={() => changeZoom(0.1)} className="p-2 text-base-content/60 hover:text-base-content" aria-label="Agrandir">
+            <button onClick={() => changeZoom(0.1)} className="p-2 text-base-content/60 hover:text-base-content" aria-label={L.zoomIn}>
               <Plus className="h-3.5 w-3.5" />
             </button>
           </div>
           <button
             onClick={() => window.print()}
             className="hidden items-center gap-2 rounded-md border border-base-300 px-3 py-2 text-sm text-base-content/80 hover:bg-base-200 md:inline-flex"
-            title="Imprimer ou enregistrer en PDF texte (lisible par les ATS)"
+            title={L.printTitle}
           >
             <Printer className="h-4 w-4" />
-            Imprimer
+            {L.print}
           </button>
           <button
             onClick={handleDownload}
@@ -402,14 +463,14 @@ export function BuilderShell({
             className="inline-flex items-center gap-2 rounded-md bg-primary px-3.5 py-2 text-sm font-medium text-primary-content hover:bg-brand-800 disabled:opacity-60"
           >
             {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-            <span className="hidden sm:inline">Enregistrer</span>
+            <span className="hidden sm:inline">{L.save}</span>
           </button>
         </div>
       </div>
 
       <div className="flex min-h-0 flex-1">
         <aside
-          className={`w-full shrink-0 overflow-y-auto border-r border-base-300/70 bg-base-100 lg:block lg:w-[440px] xl:w-[480px] ${
+          className={`w-full shrink-0 overflow-y-auto border-e border-base-300/70 bg-base-100 lg:block lg:w-[440px] xl:w-[480px] ${
             mobileView === 'preview' ? 'hidden' : ''
           }`}
         >
@@ -418,15 +479,28 @@ export function BuilderShell({
               <button
                 key={t}
                 onClick={() => setTab(t)}
-                className={`-mb-px border-b-2 py-3 text-sm font-medium transition-colors ${
-                  tab === t ? 'border-primary text-base-content' : 'border-transparent text-base-content/50 hover:text-base-content'
+                className={`relative -mb-px py-3 text-sm font-medium transition-colors ${
+                  tab === t ? 'text-base-content' : 'text-base-content/50 hover:text-base-content'
                 }`}
               >
-                {t === 'content' ? 'Contenu' : 'Mise en page'}
+                {t === 'content' ? L.content : L.design}
+                {tab === t && (
+                  <motion.span layoutId="builder-tab" className="absolute inset-x-0 bottom-0 h-0.5 rounded-full bg-primary" />
+                )}
               </button>
             ))}
           </div>
-          {tab === 'content' ? contentPanel : designPanel}
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={tab}
+              initial={{ opacity: 0, x: 12 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -12 }}
+              transition={{ duration: 0.18 }}
+            >
+              {tab === 'content' ? contentPanel : designPanel}
+            </motion.div>
+          </AnimatePresence>
         </aside>
 
         <section
@@ -435,7 +509,14 @@ export function BuilderShell({
         >
           <div className="px-8 py-8">
             {hydrated ? (
-              renderPreview(scale, setPageCount)
+              <motion.div
+                dir="ltr"
+                initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+              >
+                {renderPreview(scale, setPageCount)}
+              </motion.div>
             ) : (
               <div className="flex h-64 items-center justify-center text-base-content/40">
                 <Loader2 className="h-5 w-5 animate-spin" />

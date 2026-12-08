@@ -1,5 +1,7 @@
 'use client';
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { 
@@ -67,6 +69,7 @@ const processSteps = [
 ];
 
 export default function Immigration() {
+  const tr = useTr()
   return (
     <main className="min-h-screen bg-gradient-to-b from-base-200 to-base-300">
       {/* Hero Section */}
@@ -80,8 +83,8 @@ export default function Immigration() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5 }}
               >
-                <span className="block">Immigration au</span>
-                <span className="block text-primary">Canada</span>
+                <span className="block">{tr("Immigration au")}</span>
+                <span className="block text-primary">{tr("Canada")}</span>
               </motion.h1>
               <motion.p 
                 className="mt-3 text-base text-base-content/70 sm:mt-5 sm:text-lg sm:max-w-xl sm:mx-auto md:mt-5 md:text-xl"
@@ -89,7 +92,7 @@ export default function Immigration() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, delay: 0.2 }}
               >
-                Votre guide complet pour immigrer au Canada. Découvrez les programmes, le processus et les ressources nécessaires.
+                {tr("Votre guide complet pour immigrer au Canada. Découvrez les programmes, le processus et les ressources nécessaires.")}
               </motion.p>
             </div>
           </div>
@@ -104,6 +107,9 @@ export default function Immigration() {
               <StatsCard
                 key={stat.title}
                 {...stat}
+                title={tr(stat.title)}
+                description={tr(stat.description)}
+                value={tr(stat.value)}
                 delay={index * 0.1}
               />
             ))}
@@ -115,25 +121,25 @@ export default function Immigration() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <div className="space-y-12">
           {/* Programmes d'immigration */}
-          <SectionCard title="Programmes d'immigration" icon={FileText}>
+          <SectionCard title={tr("Programmes d'immigration")} icon={FileText}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="card bg-base-200">
                 <div className="card-body">
-                  <h3 className="card-title">Entrée express</h3>
+                  <h3 className="card-title">{tr("Entrée express")}</h3>
                   <ul className="list-disc list-inside space-y-2">
-                    <li>Travailleurs qualifiés</li>
-                    <li>Métiers spécialisés</li>
-                    <li>Expérience canadienne</li>
+                    <li>{tr("Travailleurs qualifiés")}</li>
+                    <li>{tr("Métiers spécialisés")}</li>
+                    <li>{tr("Expérience canadienne")}</li>
                   </ul>
                 </div>
               </div>
               <div className="card bg-base-200">
                 <div className="card-body">
-                  <h3 className="card-title">Programmes provinciaux</h3>
+                  <h3 className="card-title">{tr("Programmes provinciaux")}</h3>
                   <ul className="list-disc list-inside space-y-2">
-                    <li>Québec</li>
-                    <li>Ontario</li>
-                    <li>Colombie-Britannique</li>
+                    <li>{tr("Québec")}</li>
+                    <li>{tr("Ontario")}</li>
+                    <li>{tr("Colombie-Britannique")}</li>
                   </ul>
                 </div>
               </div>
@@ -141,13 +147,15 @@ export default function Immigration() {
           </SectionCard>
 
           {/* Processus */}
-          <SectionCard title="Processus d'immigration" icon={ChevronRight}>
+          <SectionCard title={tr("Processus d'immigration")} icon={ChevronRight}>
             <div className="space-y-8">
               {processSteps.map((step, index) => (
                 <ProcessStep
                   key={step.title}
                   step={index + 1}
                   {...step}
+                  title={tr(step.title)}
+                  description={tr(step.description)}
                   delay={index * 0.1}
                 />
               ))}
@@ -155,25 +163,25 @@ export default function Immigration() {
           </SectionCard>
 
           {/* Documents requis */}
-          <SectionCard title="Documents requis" icon={FileText}>
+          <SectionCard title={tr("Documents requis")} icon={FileText}>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="card bg-base-200">
                 <div className="card-body">
-                  <h3 className="card-title">Documents personnels</h3>
+                  <h3 className="card-title">{tr("Documents personnels")}</h3>
                   <ul className="list-disc list-inside space-y-2">
-                    <li>Passeport valide</li>
-                    <li>Acte de naissance</li>
-                    <li>Photos format passeport</li>
+                    <li>{tr("Passeport valide")}</li>
+                    <li>{tr("Acte de naissance")}</li>
+                    <li>{tr("Photos format passeport")}</li>
                   </ul>
                 </div>
               </div>
               <div className="card bg-base-200">
                 <div className="card-body">
-                  <h3 className="card-title">Documents professionnels</h3>
+                  <h3 className="card-title">{tr("Documents professionnels")}</h3>
                   <ul className="list-disc list-inside space-y-2">
-                    <li>Diplômes et relevés</li>
-                    <li>Lettres de référence</li>
-                    <li>CV détaillé</li>
+                    <li>{tr("Diplômes et relevés")}</li>
+                    <li>{tr("Lettres de référence")}</li>
+                    <li>{tr("CV détaillé")}</li>
                   </ul>
                 </div>
               </div>
@@ -181,31 +189,31 @@ export default function Immigration() {
           </SectionCard>
 
           {/* Coûts */}
-          <SectionCard title="Coûts et frais" icon={DollarSign}>
+          <SectionCard title={tr("Coûts et frais")} icon={DollarSign}>
             <div className="overflow-x-auto">
               <table className="table table-zebra w-full">
                 <thead>
                   <tr>
-                    <th>Type de frais</th>
-                    <th>Montant (CAD)</th>
-                    <th>Notes</th>
+                    <th>{tr("Type de frais")}</th>
+                    <th>{tr("Montant (CAD)")}</th>
+                    <th>{tr("Notes")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Demande RP</td>
+                    <td>{tr("Demande RP")}</td>
                     <td>1,325 $</td>
-                    <td>Par demandeur principal</td>
+                    <td>{tr("Par demandeur principal")}</td>
                   </tr>
                   <tr>
-                    <td>Droit de RP</td>
+                    <td>{tr("Droit de RP")}</td>
                     <td>500 $</td>
-                    <td>Par adulte</td>
+                    <td>{tr("Par adulte")}</td>
                   </tr>
                   <tr>
-                    <td>Biométrie</td>
+                    <td>{tr("Biométrie")}</td>
                     <td>85 $</td>
-                    <td>Par personne</td>
+                    <td>{tr("Par personne")}</td>
                   </tr>
                 </tbody>
               </table>
@@ -213,7 +221,7 @@ export default function Immigration() {
           </SectionCard>
 
           {/* Ressources */}
-          <SectionCard title="Ressources utiles" icon={GraduationCap}>
+          <SectionCard title={tr("Ressources utiles")} icon={GraduationCap}>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               <a 
                 href="https://www.canada.ca/fr/immigration-refugies-citoyennete.html" 
@@ -222,8 +230,8 @@ export default function Immigration() {
                 className="card bg-base-200 hover:bg-base-300 transition-colors"
               >
                 <div className="card-body">
-                  <h3 className="card-title">Immigration Canada</h3>
-                  <p>Site officiel du gouvernement</p>
+                  <h3 className="card-title">{tr("Immigration Canada")}</h3>
+                  <p>{tr("Site officiel du gouvernement")}</p>
                 </div>
               </a>
               <a 
@@ -233,8 +241,8 @@ export default function Immigration() {
                 className="card bg-base-200 hover:bg-base-300 transition-colors"
               >
                 <div className="card-body">
-                  <h3 className="card-title">Entrée express</h3>
-                  <p>Système d'immigration principal</p>
+                  <h3 className="card-title">{tr("Entrée express")}</h3>
+                  <p>{tr("Système d'immigration principal")}</p>
                 </div>
               </a>
               <a 
@@ -244,8 +252,8 @@ export default function Immigration() {
                 className="card bg-base-200 hover:bg-base-300 transition-colors"
               >
                 <div className="card-body">
-                  <h3 className="card-title">Calculateur CRS</h3>
-                  <p>Évaluez vos points</p>
+                  <h3 className="card-title">{tr("Calculateur CRS")}</h3>
+                  <p>{tr("Évaluez vos points")}</p>
                 </div>
               </a>
             </div>

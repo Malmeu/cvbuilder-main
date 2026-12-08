@@ -22,6 +22,7 @@ import { uid } from '../components/cv/forms'
 import { cvFonts, type FontId } from '../components/cv/fonts'
 import { accentPalette, buildColors } from '../components/cv/theme'
 import { slugifyFileName } from '../components/cv/exportPdf'
+import { useBuilderText } from '../components/cv/builderText'
 
 type CanadianSettings = { template: CanadianTemplateId; accent: string; font: FontId }
 type CanadianDoc = { cv: CanadianCV; settings: CanadianSettings }
@@ -157,6 +158,7 @@ export default function CanadianBuilder() {
     title: docTitle,
   })
   const { cv, settings } = doc
+  const L = useBuilderText()
 
   const patch = useCallback(
     <K extends keyof CanadianCV>(key: K, value: CanadianCV[K]) =>
@@ -181,7 +183,7 @@ export default function CanadianBuilder() {
     })
 
   const resetTo = (kind: 'empty' | 'sample') => {
-    const message = kind === 'empty' ? 'Effacer tout le contenu du CV ?' : 'Remplacer votre contenu par l’exemple ?'
+    const message = kind === 'empty' ? L.confirmEmpty : L.confirmSample
     if (!window.confirm(message)) return
     setDoc((prev) => ({ ...prev, cv: kind === 'empty' ? emptyCV(prev.cv.language) : sampleCV() }))
   }
@@ -193,14 +195,14 @@ export default function CanadianBuilder() {
 
   return (
     <BuilderShell
-      title={name ? `CV canadien de ${name}` : 'Nouveau CV canadien'}
+      title={name ? L.canadianTitle(name) : L.canadianNew}
       fileName={slugifyFileName(name)}
       draftSaved={draftSaved}
       hydrated={hydrated}
       saving={saving}
       onSave={save}
       toolbarExtra={
-        <div className="inline-flex rounded-md border border-base-300 p-0.5" role="group" aria-label="Langue du CV">
+        <div className="inline-flex rounded-md border border-base-300 p-0.5" role="group" aria-label={L.cvLanguage}>
           {(['fr', 'en'] as const).map((lang) => (
             <button
               key={lang}
@@ -208,7 +210,7 @@ export default function CanadianBuilder() {
               className={`rounded px-2.5 py-1 text-xs font-semibold uppercase ${
                 cv.language === lang ? 'bg-primary text-primary-content' : 'text-base-content/60 hover:text-base-content'
               }`}
-              title={lang === 'fr' ? 'CV en français' : 'CV en anglais'}
+              title={L.cvIn[lang]}
             >
               {lang}
             </button>
@@ -228,22 +230,22 @@ export default function CanadianBuilder() {
       )}
       contentPanel={
         <div>
-          <Section title="Informations personnelles" defaultOpen>
+          <Section title={L.personal} defaultOpen>
             <CanadianPersonalForm value={cv.personalDetails} onChange={(v) => patch('personalDetails', v)} />
           </Section>
-          <Section title="Expériences" count={cv.experiences.length} defaultOpen>
+          <Section title={L.experiences} count={cv.experiences.length} defaultOpen>
             <CanadianExperiencesEditor items={cv.experiences} onChange={(v) => patch('experiences', v)} lang={cv.language} />
           </Section>
-          <Section title="Formations" count={cv.education.length}>
+          <Section title={L.educations} count={cv.education.length}>
             <CanadianEducationEditor items={cv.education} onChange={(v) => patch('education', v)} />
           </Section>
-          <Section title="Compétences" count={cv.skills.length}>
+          <Section title={L.skills} count={cv.skills.length}>
             <SkillCategoriesEditor items={cv.skills} onChange={(v) => patch('skills', v)} lang={cv.language} />
           </Section>
-          <Section title="Centres d’intérêt" count={cv.interests.length}>
+          <Section title={L.interests} count={cv.interests.length}>
             <InterestsEditor items={cv.interests} onChange={(v) => patch('interests', v)} />
           </Section>
-          <Section title="Références">
+          <Section title={L.references}>
             <ReferencesForm value={cv.references} onChange={(v) => patch('references', v)} lang={cv.language} />
           </Section>
           <div className="flex flex-wrap gap-2 px-6 py-6 pb-10">
@@ -251,20 +253,20 @@ export default function CanadianBuilder() {
               onClick={() => resetTo('empty')}
               className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs text-base-content/60 hover:bg-base-200 hover:text-base-content"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Repartir de zéro
+              <RotateCcw className="h-3.5 w-3.5" /> {L.reset}
             </button>
             <button
               onClick={() => resetTo('sample')}
               className="rounded-md px-3 py-1.5 text-xs text-base-content/60 hover:bg-base-200 hover:text-base-content"
             >
-              Charger l’exemple
+              {L.loadSample}
             </button>
           </div>
         </div>
       }
       designPanel={
         <DesignPanel
-          templates={canadianTemplateList.map((t) => ({ id: t.id, name: t.name, description: t.description, thumbnail: t.thumbnail }))}
+          templates={canadianTemplateList.map((t) => L.template({ id: t.id, name: t.name, description: t.description, thumbnail: t.thumbnail }))}
           template={settings.template}
           onTemplate={(id) => setSettings({ template: id })}
           accent={settings.accent}
@@ -273,25 +275,25 @@ export default function CanadianBuilder() {
           onFont={(font) => setSettings({ font })}
         >
           <div>
-            <h3 className="mb-3 text-sm font-semibold">Langue du CV</h3>
+            <h3 className="mb-3 text-sm font-semibold">{L.cvLanguage}</h3>
             <div className="grid grid-cols-2 gap-2">
               {(['fr', 'en'] as const).map((lang) => (
                 <button
                   key={lang}
                   onClick={() => setLanguage(lang)}
-                  className={`rounded-lg border px-3 py-2.5 text-left text-sm transition-colors ${
+                  className={`rounded-lg border px-3 py-2.5 text-start text-sm transition-colors ${
                     cv.language === lang ? 'border-primary ring-2 ring-primary/20' : 'border-base-300 hover:border-base-content/30'
                   }`}
                 >
-                  {lang === 'fr' ? 'Français' : 'English'}
+                  {L.langName[lang]}
                   <span className="block text-xs text-base-content/50">
-                    {lang === 'fr' ? 'Québec, Nouveau-Brunswick…' : 'Ontario, Colombie-Britannique…'}
+                    {L.canadianRegions[lang]}
                   </span>
                 </button>
               ))}
             </div>
             <p className="mt-2 text-xs text-base-content/50">
-              Les titres de sections et les dates sont traduits. Votre texte reste tel que vous l’avez saisi.
+              {L.canadianLangHint}
             </p>
           </div>
         </DesignPanel>

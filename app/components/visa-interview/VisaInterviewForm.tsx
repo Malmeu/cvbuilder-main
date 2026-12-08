@@ -4,7 +4,8 @@ import React, { useState, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { MessageSquare, Send, RefreshCcw, Volume2, Mic, Square } from 'lucide-react';
-import Image from 'next/image';
+import { AnimatePresence, motion } from 'framer-motion';
+import { useTr } from '@/lib/i18n/useTr';
 
 interface Message {
   type: 'user' | 'agent';
@@ -59,6 +60,7 @@ export function VisaInterviewForm() {
   const [isRecording, setIsRecording] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const recognitionRef = useRef<SpeechRecognition | null>(null);
+  const tr = useTr();
 
   const questions = [
     "Pourquoi avez-vous choisi la France pour vos études ?",
@@ -91,11 +93,11 @@ export function VisaInterviewForm() {
         recognition.start();
         setIsRecording(true);
       } else {
-        alert("La reconnaissance vocale n'est pas supportée par votre navigateur");
+        alert(tr("La reconnaissance vocale n'est pas supportée par votre navigateur"));
       }
     } catch (error) {
       console.error('Erreur lors du démarrage de la reconnaissance vocale:', error);
-      alert("Une erreur s'est produite lors du démarrage de la reconnaissance vocale");
+      alert(tr("Une erreur s'est produite lors du démarrage de la reconnaissance vocale"));
       setIsRecording(false);
     }
   };
@@ -153,7 +155,7 @@ export function VisaInterviewForm() {
       }
     } catch (error) {
       console.error('Erreur:', error);
-      alert(error instanceof Error ? error.message : "Une erreur est survenue");
+      alert(error instanceof Error ? error.message : tr("Une erreur est survenue"));
     } finally {
       setLoading(false);
     }
@@ -193,7 +195,7 @@ export function VisaInterviewForm() {
         audioRef.current = null;
       };
     } catch (error) {
-      alert("Impossible de générer l'audio");
+      alert(tr("Impossible de générer l'audio"));
       setPlayingAudio(null);
     }
   };
@@ -208,36 +210,65 @@ export function VisaInterviewForm() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <p className="text-lg text-gray-600 text-center mb-12">
-        Préparez-vous à votre entretien de visa avec notre simulateur interactif. Répondez aux questions de l'agent consulaire et recevez des retours personnalisés.
+      <motion.p
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.15, duration: 0.6 }}
+        className="text-lg text-base-content/65 text-center mb-4"
+      >
+        {tr("Préparez-vous à votre entretien de visa avec notre simulateur interactif. Répondez aux questions de l'agent consulaire et recevez des retours personnalisés.")}
+      </motion.p>
+      <p className="mb-10 text-center text-sm text-base-content/50">
+        {tr("L'entretien se déroule en français, comme au consulat.")}
       </p>
 
-      <div className="bg-white rounded-xl shadow-lg p-6 mb-8">
-        <div className="flex items-center space-x-4 mb-6">
-          <div className="w-12 h-12 bg-violet-100 rounded-full flex items-center justify-center">
-            <MessageSquare className="w-6 h-6 text-violet-600" />
+      <motion.div
+        initial={{ opacity: 0, y: 30, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ delay: 0.25, duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="bg-base-100 rounded-2xl border border-base-300 shadow-[0_30px_60px_-30px_rgba(22,32,52,0.35)] p-6 mb-8"
+      >
+        <div className="flex items-center gap-4 mb-6">
+          <div className="relative w-12 h-12 bg-violet-100 rounded-full flex items-center justify-center">
+            <motion.span
+              className="absolute inset-0 rounded-full bg-violet-200"
+              animate={{ scale: [1, 1.35, 1], opacity: [0.6, 0, 0.6] }}
+              transition={{ duration: 2.4, repeat: Infinity }}
+            />
+            <MessageSquare className="relative w-6 h-6 text-violet-600" />
           </div>
           <div>
-            <h2 className="text-lg font-semibold text-gray-900">Question {currentQuestion + 1}/{questions.length}</h2>
-            <p className="text-gray-600">Agent Consulaire - Ambassade de France</p>
+            <h2 className="text-lg font-semibold text-base-content">{tr('Question')} {currentQuestion + 1}/{questions.length}</h2>
+            <p className="text-base-content/60">{tr('Agent consulaire - Ambassade de France')}</p>
+          </div>
+          <div className="ms-auto hidden h-1.5 w-40 overflow-hidden rounded-full bg-base-200 sm:block">
+            <motion.div
+              className="h-full origin-left rounded-full bg-gradient-to-r from-primary to-sky-400 rtl:origin-right"
+              animate={{ scaleX: (currentQuestion + (messages.length ? 1 : 0)) / questions.length }}
+              transition={{ type: 'spring', stiffness: 120, damping: 20 }}
+            />
           </div>
         </div>
 
-        <div className="bg-gray-50 rounded-xl p-6 mb-6 min-h-[300px] overflow-y-auto">
+        <div className="bg-base-200/60 rounded-xl p-6 mb-6 min-h-[300px] overflow-y-auto">
           {messages.length === 0 ? (
             <div className="text-center text-gray-500">
               <MessageSquare className="w-8 h-8 mx-auto mb-4 text-violet-300" />
               <p className="text-sm md:text-base">
-                Bonjour, je suis l'agent consulaire qui va conduire votre entretien.
+                {tr("Bonjour, je suis l'agent consulaire qui va conduire votre entretien.")}
                 <br />
-                Commençons avec la première question...
+                {tr('Commençons avec la première question...')}
               </p>
             </div>
           ) : (
             <div className="space-y-4 md:space-y-6">
+              <AnimatePresence initial={false}>
               {messages.map((msg, idx) => (
-                <div
+                <motion.div
                   key={idx}
+                  initial={{ opacity: 0, y: 16, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ type: 'spring', stiffness: 260, damping: 22 }}
                   className={`flex gap-2 md:gap-4 ${
                     msg.type === 'user' ? 'flex-row-reverse' : ''
                   }`}
@@ -260,11 +291,11 @@ export function VisaInterviewForm() {
                           className="text-xs md:text-sm"
                         >
                           {playingAudio === idx ? (
-                            <RefreshCcw className="w-3 h-3 md:w-4 md:h-4 animate-spin mr-1 md:mr-2" />
+                            <RefreshCcw className="w-3 h-3 md:w-4 md:h-4 animate-spin me-1 md:me-2" />
                           ) : (
-                            <Volume2 className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
+                            <Volume2 className="w-3 h-3 md:w-4 md:h-4 me-1 md:me-2" />
                           )}
-                          Écouter
+                          {tr('Écouter')}
                         </Button>
                         {playingAudio === idx && (
                           <Button
@@ -273,27 +304,51 @@ export function VisaInterviewForm() {
                             onClick={stopAudio}
                             className="text-xs md:text-sm"
                           >
-                            <Square className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                            Arrêter
+                            <Square className="w-3 h-3 md:w-4 md:h-4 me-1 md:me-2" />
+                            {tr('Arrêter')}
                           </Button>
                         )}
                       </div>
                     )}
                   </div>
-                </div>
+                </motion.div>
               ))}
+              </AnimatePresence>
+              {loading && (
+                <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="flex">
+                  <div className="inline-flex gap-1 rounded-xl border border-base-300 bg-base-100 px-4 py-3.5">
+                    {[0, 1, 2].map((i) => (
+                      <motion.span
+                        key={i}
+                        className="h-1.5 w-1.5 rounded-full bg-base-content/40"
+                        animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
+                        transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
+                      />
+                    ))}
+                  </div>
+                </motion.div>
+              )}
             </div>
           )}
         </div>
 
         <div className="space-y-4">
-          <p className="text-sm md:text-base text-gray-700">{questions[currentQuestion]}</p>
+          <motion.p
+            key={currentQuestion}
+            initial={{ opacity: 0, x: 12 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="text-sm md:text-base font-medium text-base-content"
+            lang="fr"
+            dir="ltr"
+          >
+            {questions[currentQuestion]}
+          </motion.p>
           <div className="flex flex-col md:flex-row gap-4">
             <div className="flex-1 space-y-2">
               <Textarea
                 value={userInput}
                 onChange={(e) => setUserInput(e.target.value)}
-                placeholder="Tapez votre réponse..."
+                placeholder={tr("Tapez votre réponse...")}
                 className="w-full text-sm md:text-base"
                 rows={4}
               />
@@ -307,13 +362,13 @@ export function VisaInterviewForm() {
               >
                 {isRecording ? (
                   <>
-                    <Square className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                    Arrêter l'enregistrement
+                    <Square className="w-3 h-3 md:w-4 md:h-4 me-1 md:me-2" />
+                    {tr("Arrêter l'enregistrement")}
                   </>
                 ) : (
                   <>
-                    <Mic className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                    Répondre en vocal
+                    <Mic className="w-3 h-3 md:w-4 md:h-4 me-1 md:me-2" />
+                    {tr('Répondre en vocal')}
                   </>
                 )}
               </Button>
@@ -328,8 +383,8 @@ export function VisaInterviewForm() {
                   <RefreshCcw className="w-3 h-3 md:w-4 md:h-4 animate-spin" />
                 ) : (
                   <>
-                    <Send className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                    Envoyer
+                    <Send className="w-3 h-3 md:w-4 md:h-4 me-1 md:me-2" />
+                    {tr('Envoyer')}
                   </>
                 )}
               </Button>
@@ -339,13 +394,13 @@ export function VisaInterviewForm() {
                 disabled={loading}
                 className="w-full text-xs md:text-sm"
               >
-                <RefreshCcw className="w-3 h-3 md:w-4 md:h-4 mr-1 md:mr-2" />
-                Recommencer
+                <RefreshCcw className="w-3 h-3 md:w-4 md:h-4 me-1 md:me-2" />
+                {tr('Recommencer')}
               </Button>
             </div>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 }
