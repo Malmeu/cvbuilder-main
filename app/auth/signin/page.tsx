@@ -1,9 +1,12 @@
 'use client'
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import SignInForm from '@/app/components/auth/SignInForm'
 import { useSearchParams } from 'next/navigation'
 
 export default function SignIn() {
+  const tr = useTr()
   const searchParams = useSearchParams()
   const message = searchParams.get('message')
   const from = searchParams.get('from')
@@ -12,7 +15,7 @@ export default function SignIn() {
     <div className="min-h-screen bg-gradient-to-br from-primary/10 via-base-100 to-secondary/10 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md">
         <h2 className="text-center text-3xl font-extrabold text-gray-900 mb-2">
-          Connexion
+          {tr("Connexion")}
         </h2>
         {from === '/builder' && (
           <div className="rounded-md bg-blue-50 p-4 mb-6">
@@ -24,11 +27,11 @@ export default function SignIn() {
               </div>
               <div className="ml-3">
                 <h3 className="text-sm font-medium text-blue-800">
-                  Connexion requise
+                  {tr("Connexion requise")}
                 </h3>
                 <div className="mt-2 text-sm text-blue-700">
                   <p>
-                    Vous devez être connecté pour accéder au constructeur de CV. La connexion vous permet de sauvegarder vos CVs et de les modifier ultérieurement.
+                    {tr("Vous devez être connecté pour accéder au constructeur de CV. La connexion vous permet de sauvegarder vos CVs et de les modifier ultérieurement.")}
                   </p>
                 </div>
               </div>
@@ -45,7 +48,7 @@ export default function SignIn() {
               </div>
               <div className="ml-3">
                 <h3 className="text-sm font-medium text-yellow-800">
-                  Information
+                  {tr("Information")}
                 </h3>
                 <div className="mt-2 text-sm text-yellow-700">
                   <p>{message}</p>

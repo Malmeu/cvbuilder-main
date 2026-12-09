@@ -1,5 +1,9 @@
 'use client'
 
+import { useTr } from '@/lib/i18n/useTr'
+import { useLanguage } from '@/lib/i18n/LanguageProvider'
+import { locales, type Locale } from '@/lib/i18n/config'
+
 import { useState, useEffect } from 'react'
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 import { 
@@ -15,6 +19,9 @@ import { useToast } from '@/hooks/use-toast'
 import { motion } from 'framer-motion'
 
 export default function SettingsPage() {
+  const tr = useTr()
+  const { locale, setLocale, t } = useLanguage()
+  const languageNames = t.language.names
   const [user, setUser] = useState<any>(null)
   const [loading, setLoading] = useState(true)
   const [editMode, setEditMode] = useState({
@@ -66,13 +73,13 @@ export default function SettingsPage() {
       if (error) throw error
 
       toast({
-        title: 'Profil mis à jour',
-        description: 'Vos informations ont été mises à jour avec succès',
+        title: tr("Profil mis à jour"),
+        description: tr("Vos informations ont été mises à jour avec succès"),
       })
       setEditMode({ ...editMode, profile: false })
     } catch (error: any) {
       toast({
-        title: 'Erreur',
+        title: tr("Erreur"),
         description: error.message,
         variant: 'destructive'
       })
@@ -88,13 +95,13 @@ export default function SettingsPage() {
       if (error) throw error
 
       toast({
-        title: 'Email mis à jour',
-        description: 'Un email de confirmation vous a été envoyé',
+        title: tr("Email mis à jour"),
+        description: tr("Un email de confirmation vous a été envoyé"),
       })
       setEditMode({ ...editMode, email: false })
     } catch (error: any) {
       toast({
-        title: 'Erreur',
+        title: tr("Erreur"),
         description: error.message,
         variant: 'destructive'
       })
@@ -104,8 +111,8 @@ export default function SettingsPage() {
   const handleUpdatePassword = async () => {
     if (formData.newPassword !== formData.confirmPassword) {
       toast({
-        title: 'Erreur',
-        description: 'Les mots de passe ne correspondent pas',
+        title: tr("Erreur"),
+        description: tr("Les mots de passe ne correspondent pas"),
         variant: 'destructive'
       })
       return
@@ -119,8 +126,8 @@ export default function SettingsPage() {
       if (error) throw error
 
       toast({
-        title: 'Mot de passe mis à jour',
-        description: 'Votre mot de passe a été changé avec succès',
+        title: tr("Mot de passe mis à jour"),
+        description: tr("Votre mot de passe a été changé avec succès"),
       })
       setEditMode({ ...editMode, password: false })
       setFormData({
@@ -131,7 +138,7 @@ export default function SettingsPage() {
       })
     } catch (error: any) {
       toast({
-        title: 'Erreur',
+        title: tr("Erreur"),
         description: error.message,
         variant: 'destructive'
       })
@@ -151,7 +158,7 @@ export default function SettingsPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-3xl font-bold flex items-center">
           <SettingsIcon className="w-8 h-8 mr-3 text-primary" />
-          Paramètres du compte
+          {tr("Paramètres du compte")}
         </h1>
       </div>
 
@@ -166,7 +173,7 @@ export default function SettingsPage() {
           <div className="flex justify-between items-center">
             <h2 className="text-xl font-semibold flex items-center">
               <User className="w-6 h-6 mr-2 text-primary" />
-              Informations personnelles
+              {tr("Informations personnelles")}
             </h2>
             <button 
               onClick={() => setEditMode({ ...editMode, profile: !editMode.profile })}
@@ -182,19 +189,19 @@ export default function SettingsPage() {
                 type="text" 
                 value={formData.name}
                 onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                placeholder="Votre nom"
+                placeholder={tr("Votre nom complet")}
                 className="w-full px-3 py-2 border rounded-lg"
               />
               <button 
                 onClick={handleUpdateProfile}
                 className="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90"
               >
-                Enregistrer
+                {tr("Enregistrer")}
               </button>
             </div>
           ) : (
             <div>
-              <p className="text-gray-600">{formData.name || 'Non renseigné'}</p>
+              <p className="text-gray-600">{formData.name || tr('Non renseigné')}</p>
               <p className="text-sm text-gray-500">{formData.email}</p>
             </div>
           )}
@@ -205,7 +212,7 @@ export default function SettingsPage() {
           <div className="flex justify-between items-center">
             <h2 className="text-xl font-semibold flex items-center">
               <Bell className="w-6 h-6 mr-2 text-primary" />
-              Paramètres de communication
+              {tr("Paramètres de communication")}
             </h2>
             <button 
               onClick={() => setEditMode({ ...editMode, email: !editMode.email })}
@@ -221,20 +228,20 @@ export default function SettingsPage() {
                 type="email" 
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="Nouvel email"
+                placeholder={tr("Nouvel email")}
                 className="w-full px-3 py-2 border rounded-lg"
               />
               <button 
                 onClick={handleUpdateEmail}
                 className="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90"
               >
-                Mettre à jour
+                {tr("Mettre à jour")}
               </button>
             </div>
           ) : (
             <div>
-              <p className="text-gray-600">Notifications par email</p>
-              <p className="text-sm text-gray-500">Activées</p>
+              <p className="text-gray-600">{tr("Notifications par email")}</p>
+              <p className="text-sm text-gray-500">{tr("Activées")}</p>
             </div>
           )}
         </div>
@@ -244,7 +251,7 @@ export default function SettingsPage() {
           <div className="flex justify-between items-center">
             <h2 className="text-xl font-semibold flex items-center">
               <Lock className="w-6 h-6 mr-2 text-primary" />
-              Sécurité
+              {tr("Sécurité")}
             </h2>
             <button 
               onClick={() => setEditMode({ ...editMode, password: !editMode.password })}
@@ -260,27 +267,27 @@ export default function SettingsPage() {
                 type="password" 
                 value={formData.newPassword}
                 onChange={(e) => setFormData({ ...formData, newPassword: e.target.value })}
-                placeholder="Nouveau mot de passe"
+                placeholder={tr("Nouveau mot de passe")}
                 className="w-full px-3 py-2 border rounded-lg"
               />
               <input 
                 type="password" 
                 value={formData.confirmPassword}
                 onChange={(e) => setFormData({ ...formData, confirmPassword: e.target.value })}
-                placeholder="Confirmer le mot de passe"
+                placeholder={tr("Confirmer le mot de passe")}
                 className="w-full px-3 py-2 border rounded-lg"
               />
               <button 
                 onClick={handleUpdatePassword}
                 className="w-full bg-primary text-white py-2 rounded-lg hover:bg-primary/90"
               >
-                Changer le mot de passe
+                {tr("Changer le mot de passe")}
               </button>
             </div>
           ) : (
             <div>
-              <p className="text-gray-600">Dernière modification</p>
-              <p className="text-sm text-gray-500">Il y a moins de 30 jours</p>
+              <p className="text-gray-600">{tr("Dernière modification")}</p>
+              <p className="text-sm text-gray-500">{tr("Il y a moins de 30 jours")}</p>
             </div>
           )}
         </div>
@@ -289,21 +296,26 @@ export default function SettingsPage() {
         <div className="bg-white rounded-xl shadow-md p-6 space-y-4">
           <h2 className="text-xl font-semibold flex items-center">
             <Languages className="w-6 h-6 mr-2 text-primary" />
-            Préférences
+            {tr("Préférences")}
           </h2>
           <div className="space-y-3">
             <div className="flex justify-between items-center">
-              <span>Langue</span>
-              <select className="px-3 py-1 border rounded-lg">
-                <option>Français</option>
-                <option>English</option>
+              <span>{tr("Langue")}</span>
+              <select
+                className="px-3 py-1 border rounded-lg"
+                value={locale}
+                onChange={(e) => setLocale(e.target.value as Locale)}
+              >
+                {locales.map((code) => (
+                  <option key={code} value={code}>{languageNames[code]}</option>
+                ))}
               </select>
             </div>
             <div className="flex justify-between items-center">
-              <span>Thème</span>
+              <span>{tr("Thème")}</span>
               <select className="px-3 py-1 border rounded-lg">
-                <option>Clair</option>
-                <option>Sombre</option>
+                <option>{tr("Clair")}</option>
+                <option>{tr("Sombre")}</option>
               </select>
             </div>
           </div>
@@ -314,17 +326,17 @@ export default function SettingsPage() {
       <div className="bg-red-50 rounded-xl p-6 space-y-4">
         <h2 className="text-xl font-semibold flex items-center text-red-600">
           <Shield className="w-6 h-6 mr-2" />
-          Zone de danger
+          {tr("Zone de danger")}
         </h2>
         <div className="flex justify-between items-center">
           <div>
-            <p className="font-medium">Supprimer le compte</p>
-            <p className="text-sm text-red-600">Cette action est irréversible</p>
+            <p className="font-medium">{tr("Supprimer le compte")}</p>
+            <p className="text-sm text-red-600">{tr("Cette action est irréversible")}</p>
           </div>
           <button 
             className="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600"
           >
-            Supprimer mon compte
+            {tr("Supprimer mon compte")}
           </button>
         </div>
       </div>

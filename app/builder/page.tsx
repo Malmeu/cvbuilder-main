@@ -25,6 +25,7 @@ import { templateList, templates } from '../components/cv/templates'
 import { accentPalette } from '../components/cv/theme'
 import { slugifyFileName } from '../components/cv/exportPdf'
 import type { CVContent, CVSettings } from '../components/cv/types'
+import { useBuilderText } from '../components/cv/builderText'
 
 type ClassicDoc = { content: CVContent; settings: CVSettings }
 
@@ -103,6 +104,7 @@ export default function Builder() {
     title: docTitle,
   })
   const { content, settings } = doc
+  const L = useBuilderText()
 
   const patch = useCallback(
     <K extends keyof CVContent>(key: K, value: CVContent[K]) =>
@@ -113,7 +115,7 @@ export default function Builder() {
     setDoc((prev) => ({ ...prev, settings: { ...prev.settings, ...next } }))
 
   const resetTo = (kind: 'empty' | 'sample') => {
-    const message = kind === 'empty' ? 'Effacer tout le contenu du CV ?' : 'Remplacer votre contenu par l’exemple ?'
+    const message = kind === 'empty' ? L.confirmEmpty : L.confirmSample
     if (!window.confirm(message)) return
     setDoc((prev) => ({ ...prev, content: kind === 'empty' ? emptyContent() : sampleContent() }))
   }
@@ -122,7 +124,7 @@ export default function Builder() {
 
   return (
     <BuilderShell
-      title={content.personal.fullName ? `CV de ${content.personal.fullName}` : 'Nouveau CV'}
+      title={content.personal.fullName ? L.classicTitle(content.personal.fullName) : L.classicNew}
       fileName={slugifyFileName(content.personal.fullName)}
       draftSaved={draftSaved}
       hydrated={hydrated}
@@ -133,32 +135,32 @@ export default function Builder() {
       )}
       contentPanel={
         <div>
-          <Section title="Informations personnelles" defaultOpen>
+          <Section title={L.personal} defaultOpen>
             <PersonalForm value={content.personal} onChange={(v) => patch('personal', v)} photoUsed={template.usesPhoto} />
           </Section>
-          <Section title="Expériences" count={content.experiences.length} defaultOpen>
+          <Section title={L.experiences} count={content.experiences.length} defaultOpen>
             <ExperiencesEditor items={content.experiences} onChange={(v) => patch('experiences', v)} />
           </Section>
-          <Section title="Formations" count={content.educations.length}>
+          <Section title={L.educations} count={content.educations.length}>
             <EducationsEditor items={content.educations} onChange={(v) => patch('educations', v)} />
           </Section>
-          <Section title="Compétences" count={content.skills.length}>
+          <Section title={L.skills} count={content.skills.length}>
             <TagsEditor
               items={content.skills}
               onChange={(v) => patch('skills', v)}
               create={(name) => ({ id: uid(), name, level: '' })}
-              placeholder="Ex. Gestion de projet"
+              placeholder={L.skillPh}
             />
           </Section>
-          <Section title="Langues" count={content.languages.length}>
+          <Section title={L.languages} count={content.languages.length}>
             <LanguagesEditor items={content.languages} onChange={(v) => patch('languages', v)} />
           </Section>
-          <Section title="Centres d’intérêt" count={content.hobbies.length}>
+          <Section title={L.interests} count={content.hobbies.length}>
             <TagsEditor
               items={content.hobbies}
               onChange={(v) => patch('hobbies', v)}
               create={(name) => ({ id: uid(), name })}
-              placeholder="Ex. Course à pied"
+              placeholder={L.hobbyPh}
             />
           </Section>
           <div className="flex flex-wrap gap-2 px-6 py-6 pb-10">
@@ -166,20 +168,20 @@ export default function Builder() {
               onClick={() => resetTo('empty')}
               className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs text-base-content/60 hover:bg-base-200 hover:text-base-content"
             >
-              <RotateCcw className="h-3.5 w-3.5" /> Repartir de zéro
+              <RotateCcw className="h-3.5 w-3.5" /> {L.reset}
             </button>
             <button
               onClick={() => resetTo('sample')}
               className="rounded-md px-3 py-1.5 text-xs text-base-content/60 hover:bg-base-200 hover:text-base-content"
             >
-              Charger l’exemple
+              {L.loadSample}
             </button>
           </div>
         </div>
       }
       designPanel={
         <DesignPanel
-          templates={templateList.map((t) => ({ id: t.id, name: t.name, description: t.description, thumbnail: t.id }))}
+          templates={templateList.map((t) => L.template({ id: t.id, name: t.name, description: t.description, thumbnail: t.id }))}
           template={settings.template}
           onTemplate={(id) => setSettings({ template: id })}
           accent={settings.accent}

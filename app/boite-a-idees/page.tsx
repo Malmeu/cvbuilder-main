@@ -1,5 +1,7 @@
 'use client'
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import { 
@@ -19,6 +21,7 @@ import emailjs from '@emailjs/browser'
 emailjs.init("yH4zvsKc755StyHmP");
 
 export default function BoiteAIdees() {
+  const tr = useTr()
   const [nom, setNom] = useState('')
   const [email, setEmail] = useState('')
   const [idee, setIdee] = useState('')
@@ -33,8 +36,8 @@ export default function BoiteAIdees() {
     // Validation de base
     if (!nom || !email || !idee) {
       toast({
-        title: 'Champs incomplets',
-        description: 'Veuillez remplir tous les champs obligatoires',
+        title: tr("Champs incomplets"),
+        description: tr("Veuillez remplir tous les champs obligatoires"),
         variant: 'destructive'
       })
       setIsSubmitting(false)
@@ -55,8 +58,8 @@ export default function BoiteAIdees() {
       )
 
       toast({
-        title: 'Idée soumise !',
-        description: 'Merci pour votre contribution. Nous étudierons votre suggestion.',
+        title: tr("Idée soumise !"),
+        description: tr("Merci pour votre contribution. Nous étudierons votre suggestion."),
         variant: 'default'
       })
 
@@ -68,8 +71,8 @@ export default function BoiteAIdees() {
     } catch (error) {
       console.error('Erreur lors de l\'envoi:', error)
       toast({
-        title: 'Erreur',
-        description: 'Un problème est survenu. Veuillez réessayer.',
+        title: tr("Erreur"),
+        description: tr("Un problème est survenu. Veuillez réessayer."),
         variant: 'destructive'
       })
     } finally {
@@ -86,11 +89,11 @@ export default function BoiteAIdees() {
           className="text-center mb-12"
         >
           <h1 className="text-5xl font-bold mb-4 bg-gradient-to-r from-purple-600 to-blue-600 text-transparent bg-clip-text">
-            Boîte à Idées
+            {tr("Boîte à Idées")}
           </h1>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto flex items-center justify-center">
             <Lightbulb className="w-8 h-8 mr-3 text-yellow-500" />
-            Aidez-nous à améliorer CVDiali
+            {tr("Aidez-nous à améliorer CVDiali")}
           </p>
         </motion.div>
 
@@ -99,24 +102,23 @@ export default function BoiteAIdees() {
             <div>
               <h2 className="text-2xl font-semibold text-gray-800 mb-4 flex items-center">
                 <MessageCircle className="w-6 h-6 mr-3 text-purple-600" />
-                Votre Suggestion
+                {tr("Votre Suggestion")}
               </h2>
               <p className="text-gray-600 mb-6">
-                Partagez vos idées pour de nouveaux outils, fonctionnalités ou améliorations. 
-                Chaque suggestion est précieuse pour faire évoluer CVDiali.
+                {tr("Partagez vos idées pour de nouveaux outils, fonctionnalités ou améliorations. Chaque suggestion est précieuse pour faire évoluer CVDiali.")}
               </p>
               <div className="space-y-4 text-sm text-gray-700">
                 <div className="flex items-center">
                   <Star className="w-5 h-5 mr-2 text-yellow-500" />
-                  Toutes les suggestions sont lues
+                  {tr("Toutes les suggestions sont lues")}
                 </div>
                 <div className="flex items-center">
                   <CheckCircle className="w-5 h-5 mr-2 text-green-500" />
-                  Retour garanti par email
+                  {tr("Retour garanti par email")}
                 </div>
                 <div className="flex items-center">
                   <AlertTriangle className="w-5 h-5 mr-2 text-red-500" />
-                  Merci de rester constructif
+                  {tr("Merci de rester constructif")}
                 </div>
               </div>
             </div>
@@ -124,7 +126,7 @@ export default function BoiteAIdees() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label htmlFor="nom" className="block text-sm font-medium text-gray-700 mb-2">
-                  Votre Nom
+                  {tr("Votre Nom")}
                 </label>
                 <input
                   type="text"
@@ -132,14 +134,14 @@ export default function BoiteAIdees() {
                   value={nom}
                   onChange={(e) => setNom(e.target.value)}
                   className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                  placeholder="Votre nom"
+                  placeholder={tr("Votre nom complet")}
                   required
                 />
               </div>
 
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                  Email de Contact
+                  {tr("Email de Contact")}
                 </label>
                 <input
                   type="email"
@@ -147,14 +149,14 @@ export default function BoiteAIdees() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
-                  placeholder="votre.email@exemple.com"
+                  placeholder={tr("votre.email@exemple.com")}
                   required
                 />
               </div>
 
               <div>
                 <label htmlFor="categorie" className="block text-sm font-medium text-gray-700 mb-2">
-                  Catégorie
+                  {tr("Catégorie")}
                 </label>
                 <select
                   id="categorie"
@@ -162,17 +164,17 @@ export default function BoiteAIdees() {
                   onChange={(e) => setCategorie(e.target.value)}
                   className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                 >
-                  <option value="">Sélectionnez une catégorie</option>
-                  <option value="nouvel_outil">Nouvel Outil</option>
-                  <option value="amelioration">Amélioration</option>
-                  <option value="correction_bug">Correction de Bug</option>
-                  <option value="autre">Autre</option>
+                  <option value="">{tr("Sélectionnez une catégorie")}</option>
+                  <option value="nouvel_outil">{tr("Nouvel Outil")}</option>
+                  <option value="amelioration">{tr("Amélioration")}</option>
+                  <option value="correction_bug">{tr("Correction de Bug")}</option>
+                  <option value="autre">{tr("Autre")}</option>
                 </select>
               </div>
 
               <div>
                 <label htmlFor="idee" className="block text-sm font-medium text-gray-700 mb-2">
-                  Votre Idée
+                  {tr("Votre Idée")}
                 </label>
                 <textarea
                   id="idee"
@@ -180,7 +182,7 @@ export default function BoiteAIdees() {
                   onChange={(e) => setIdee(e.target.value)}
                   className="w-full p-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                   rows={4}
-                  placeholder="Décrivez votre suggestion en détail..."
+                  placeholder={tr("Décrivez votre suggestion en détail...")}
                   required
                 ></textarea>
               </div>
@@ -195,7 +197,7 @@ export default function BoiteAIdees() {
                 )}
               >
                 <Send className="w-5 h-5 mr-2" /> 
-                {isSubmitting ? 'Envoi en cours...' : 'Envoyer ma Suggestion'}
+                {isSubmitting ? tr("Envoi en cours...") : tr("Envoyer ma Suggestion")}
               </button>
             </form>
           </div>
@@ -203,7 +205,7 @@ export default function BoiteAIdees() {
 
         <div className="text-center mt-8 text-gray-600">
           <p>
-            Vos suggestions seront envoyées à : 
+            {tr("Vos suggestions seront envoyées à :")}
             <a 
               href="mailto:cvdiali.contact@gmail.com" 
               className="ml-2 text-purple-600 hover:underline"

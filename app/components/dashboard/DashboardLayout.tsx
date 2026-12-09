@@ -1,5 +1,7 @@
 'use client'
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import { useState } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -35,6 +37,7 @@ const navigation = [
 ]
 
 export default function DashboardLayout({ children }: DashboardLayoutProps) {
+  const tr = useTr()
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
   const pathname = usePathname()
 
@@ -44,7 +47,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="lg:hidden">
         <button
           onClick={() => setIsSidebarOpen(true)}
-          className="fixed top-20 left-4 p-2 rounded-lg bg-base-100 shadow-lg hover:bg-base-200 transition-colors"
+          className="fixed top-20 start-4 p-2 rounded-lg bg-base-100 shadow-lg hover:bg-base-200 transition-colors"
         >
           <Menu className="w-6 h-6" />
         </button>
@@ -64,7 +67,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
           }`}
         >
           <div className="p-4 border-b border-base-200 flex justify-between items-center">
-            <h2 className="text-lg font-semibold">Menu</h2>
+            <h2 className="text-lg font-semibold">{tr("Menu")}</h2>
             <button
               onClick={() => setIsSidebarOpen(false)}
               className="p-2 rounded-lg hover:bg-base-200 transition-colors"
@@ -86,7 +89,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   }`}
                 >
                   <item.icon className="w-5 h-5 mr-3" />
-                  {item.name}
+                  {tr(item.name)}
                 </Link>
               )
             })}
@@ -98,7 +101,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
       <div className="hidden lg:fixed lg:inset-y-0 lg:flex lg:w-64 lg:flex-col">
         <div className="flex flex-col flex-grow bg-base-100 border-r border-base-200">
           <div className="p-4 border-b border-base-200">
-            <h2 className="text-lg font-semibold">Menu</h2>
+            <h2 className="text-lg font-semibold">{tr("Menu")}</h2>
           </div>
           <nav className="flex-1 p-4 space-y-1">
             {navigation.map((item) => {
@@ -114,7 +117,7 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
                   }`}
                 >
                   <item.icon className="w-5 h-5 mr-3" />
-                  {item.name}
+                  {tr(item.name)}
                 </Link>
               )
             })}

@@ -1,5 +1,7 @@
 'use client'
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import { motion, AnimatePresence } from 'framer-motion'
 import { X } from 'lucide-react'
 import SignInForm from './SignInForm'
@@ -13,6 +15,7 @@ interface AuthModalProps {
 }
 
 export default function AuthModal({ isOpen, onClose, defaultView = 'signin' }: AuthModalProps) {
+  const tr = useTr()
   const [view, setView] = useState<'signin' | 'signup'>(defaultView)
 
   if (!isOpen) return null
@@ -23,16 +26,22 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'signin' }: A
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        className="fixed inset-0 bg-black/50"
+        className="fixed inset-0 bg-black/50 backdrop-blur-sm"
         onClick={onClose}
       />
 
-      <div className="relative z-50 w-full max-w-lg px-4">
-        <div className="bg-white rounded-2xl shadow-xl overflow-hidden">
+      <motion.div
+        className="relative z-50 w-full max-w-lg px-4"
+        initial={{ opacity: 0, y: 30, scale: 0.95 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ type: 'spring', stiffness: 260, damping: 24 }}
+      >
+        <div className="bg-white rounded-2xl shadow-2xl overflow-hidden">
           <div className="relative p-6">
             <button
               onClick={onClose}
-              className="absolute top-4 right-4 p-2 rounded-full hover:bg-gray-100"
+              aria-label={tr('Fermer')}
+              className="absolute top-4 end-4 p-2 rounded-full hover:bg-gray-100"
             >
               <X className="w-5 h-5" />
             </button>
@@ -47,12 +56,12 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'signin' }: A
                 >
                   <SignInForm onClose={onClose} />
                   <p className="text-center mt-6 text-sm">
-                    <span className="text-gray-500">Pas encore de compte ?</span>{' '}
+                    <span className="text-gray-500">{tr("Pas encore de compte ?")}</span>{' '}
                     <button
                       onClick={() => setView('signup')}
                       className="text-primary hover:underline font-medium"
                     >
-                      Inscrivez-vous
+                      {tr("Inscrivez-vous")}
                     </button>
                   </p>
                 </motion.div>
@@ -65,12 +74,12 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'signin' }: A
                 >
                   <SignUpForm onClose={onClose} />
                   <p className="text-center mt-6 text-sm">
-                    Pas encore de compte ?{' '}
+                    <span className="text-gray-500">{tr('Déjà un compte ?')}</span>{' '}
                     <button
                       onClick={() => setView('signin')}
                       className="text-primary hover:underline font-medium"
                     >
-                      Connectez-vous
+                      {tr("Connectez-vous")}
                     </button>
                   </p>
                 </motion.div>
@@ -78,7 +87,7 @@ export default function AuthModal({ isOpen, onClose, defaultView = 'signin' }: A
             </AnimatePresence>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   )
 }

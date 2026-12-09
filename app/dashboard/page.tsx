@@ -1,5 +1,7 @@
 'use client'
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import { useState, useEffect } from 'react'
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 import { FileText } from 'lucide-react'
@@ -19,6 +21,7 @@ interface CV {
 }
 
 export default function DashboardPage() {
+  const tr = useTr()
   const [stats, setStats] = useState<DashboardStats>({
     totalCVs: 0
   })
@@ -87,7 +90,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="animate-pulse">
-        <h1 className="text-3xl font-bold mb-8">Tableau de bord</h1>
+        <h1 className="text-3xl font-bold mb-8">{tr("Tableau de bord")}</h1>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[1, 2, 3].map((i) => (
             <div
@@ -102,7 +105,7 @@ export default function DashboardPage() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold mb-8">Tableau de bord</h1>
+      <h1 className="text-3xl font-bold mb-8">{tr("Tableau de bord")}</h1>
       
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         {stats_cards.map((card) => (
@@ -117,7 +120,7 @@ export default function DashboardPage() {
               </div>
               <div className="ml-4">
                 <p className="text-sm font-medium text-base-content/60">
-                  {card.name}
+                  {tr(card.name)}
                 </p>
                 <p className="text-2xl font-semibold mt-1">
                   {card.value}
@@ -130,12 +133,12 @@ export default function DashboardPage() {
 
       <div className="mt-12">
         <div className="flex justify-between items-center mb-6">
-          <h2 className="text-xl font-semibold">CV récents</h2>
+          <h2 className="text-xl font-semibold">{tr("CV récents")}</h2>
           <Link 
             href="/dashboard/cvs" 
             className="text-sm text-primary hover:underline"
           >
-            Voir tous les CV
+            {tr("Voir tous les CV")}
           </Link>
         </div>
 
@@ -164,7 +167,7 @@ export default function DashboardPage() {
                       {cv.title}
                     </h3>
                     <p className="text-sm text-base-content/60">
-                      {cv.type === 'canadian' ? 'CV canadien' : cv.type === 'europass' ? 'CV européen' : 'CV classique'}
+                      {cv.type === 'canadian' ? tr("CV canadien") : cv.type === 'europass' ? tr("CV européen") : tr("CV classique")}
                     </p>
                   </div>
                   <span 
@@ -187,13 +190,13 @@ export default function DashboardPage() {
                       href={`${cv.type === 'canadian' ? '/canadian-builder' : cv.type === 'europass' ? '/cv-europeen' : '/builder'}?id=${cv.id}`}
                       className="text-xs px-3 py-1.5 bg-primary/10 text-primary rounded-full hover:bg-primary/20 transition-colors"
                     >
-                      Modifier
+                      {tr("Modifier")}
                     </Link>
                     <button
                       onClick={() => downloadCV(cv.id)}
                       className="text-xs px-3 py-1.5 bg-gray-100 text-gray-600 rounded-full hover:bg-gray-200 transition-colors"
                     >
-                      Télécharger
+                      {tr("Télécharger")}
                     </button>
                   </div>
                 </div>
@@ -203,13 +206,13 @@ export default function DashboardPage() {
         ) : (
           <div className="bg-base-200 rounded-xl p-6 text-center">
             <p className="text-base-content/60 mb-4">
-              Vous n'avez pas encore créé de CV
+              {tr("Vous n'avez pas encore créé de CV")}
             </p>
             <Link
               href="/builder"
               className="bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors"
             >
-              Créer mon premier CV
+              {tr("Créer mon premier CV")}
             </Link>
           </div>
         )}

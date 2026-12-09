@@ -8,6 +8,10 @@ import Navbar from './components/Navbar';
 import CookieConsent from './components/CookieConsent';
 import { Footer } from './components/Footer';
 import { Toaster } from '@/components/ui/toaster';
+import { IBM_Plex_Sans_Arabic as FontArabic } from "next/font/google";
+import { LanguageProvider } from '@/lib/i18n/LanguageProvider';
+import { getDictionary, getLocale } from '@/lib/i18n/server';
+import { dirOf } from '@/lib/i18n/config';
 
 const fontSans = FontSans({
   subsets: ["latin"],
@@ -19,7 +23,27 @@ const fontMono = FontMono({
   variable: "--font-mono",
 });
 
-export const metadata: Metadata = {
+const fontArabic = FontArabic({
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-arabic",
+});
+
+const ogLocales = { fr: 'fr_FR', en: 'en_US', ar: 'ar_DZ' } as const;
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = getLocale();
+  const t = getDictionary(locale);
+  return {
+    ...metadata,
+    title: { default: t.meta.title, template: '%s | CV Diali' },
+    description: t.meta.description,
+    openGraph: { ...metadata.openGraph, locale: ogLocales[locale], title: t.meta.title, description: t.meta.description },
+    twitter: { ...metadata.twitter, title: t.meta.title, description: t.meta.description },
+  };
+}
+
+const metadata: Metadata = {
   metadataBase: new URL('https://cvdiali.com'),
   title: {
     default: 'CV Diali | Créateur de CV Professionnel et Simulateur Visa',
@@ -71,8 +95,9 @@ export default function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const locale = getLocale();
   return (
-    <html lang="fr" data-theme="cvdiali" suppressHydrationWarning>
+    <html lang={locale} dir={dirOf(locale)} data-theme="cvdiali" suppressHydrationWarning>
       <head>
         {/* Google AdSense */}
         <Script
@@ -123,19 +148,21 @@ export default function RootLayout({
                 '@type': 'ContactPoint',
                 telephone: '+1-xxx-xxx-xxxx',
                 contactType: 'customer service',
-                availableLanguage: ['French', 'English']
+                availableLanguage: ['French', 'English', 'Arabic']
               }
             })
           }}
         />
       </head>
-      <body className={`${fontSans.variable} ${fontMono.variable} font-sans antialiased min-h-screen flex flex-col bg-base-100 text-base-content`}>
-        <Navbar />
-        <main className="flex-grow pt-0">
-          {children}
-        </main>
-        <Footer />
-        <CookieConsent language="fr" />
+      <body className={`${fontSans.variable} ${fontMono.variable} ${fontArabic.variable} font-sans antialiased min-h-screen flex flex-col bg-base-100 text-base-content`}>
+        <LanguageProvider initialLocale={locale}>
+          <Navbar />
+          <main className="flex-grow pt-0">
+            {children}
+          </main>
+          <Footer />
+          <CookieConsent />
+        </LanguageProvider>
         <Analytics />
         <Toaster />
       </body>

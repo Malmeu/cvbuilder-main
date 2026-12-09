@@ -1,5 +1,7 @@
 'use client';
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import { motion } from 'framer-motion';
 import { Breadcrumbs } from '../components/Breadcrumbs';
 import { EnvelopeIcon, PhoneIcon, MapPinIcon } from '@heroicons/react/24/outline';
@@ -40,6 +42,7 @@ const contactInfo = [
 ];
 
 export default function ContactPage() {
+  const tr = useTr()
   const [formData, setFormData] = useState<FormData>({
     name: '',
     email: '',
@@ -95,10 +98,10 @@ export default function ContactPage() {
           className="text-center mb-12"
         >
           <h1 className="text-4xl font-bold text-gray-900 mb-4">
-            Contactez-nous
+            {tr("Contactez-nous")}
           </h1>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Notre équipe est là pour vous aider. N'hésitez pas à nous contacter pour toute question concernant nos services.
+            {tr("Notre équipe est là pour vous aider. N'hésitez pas à nous contacter pour toute question concernant nos services.")}
           </p>
         </motion.div>
 
@@ -122,10 +125,10 @@ export default function ContactPage() {
                   <Icon className="w-6 h-6 text-violet-600" />
                 </div>
                 <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                  {info.title}
+                  {tr(info.title)}
                 </h3>
                 <p className="text-gray-600">
-                  {info.value}
+                  {tr(info.value)}
                 </p>
               </motion.a>
             );
@@ -139,13 +142,13 @@ export default function ContactPage() {
           className="bg-white rounded-xl shadow-sm p-8 max-w-3xl mx-auto"
         >
           <h2 className="text-2xl font-bold text-gray-900 mb-6 text-center">
-            Envoyez-nous un message
+            {tr("Envoyez-nous un message")}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-6">
             <div className="grid md:grid-cols-2 gap-6">
               <div>
                 <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-2">
-                  Nom complet
+                  {tr("Nom complet")}
                 </label>
                 <input
                   type="text"
@@ -155,12 +158,12 @@ export default function ContactPage() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all"
-                  placeholder="Votre nom"
+                  placeholder={tr("Votre nom complet")}
                 />
               </div>
               <div>
                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-                  Email
+                  {tr("Email")}
                 </label>
                 <input
                   type="email"
@@ -170,13 +173,13 @@ export default function ContactPage() {
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all"
-                  placeholder="votre@email.com"
+                  placeholder={tr("votre@email.com")}
                 />
               </div>
             </div>
             <div>
               <label htmlFor="message" className="block text-sm font-medium text-gray-700 mb-2">
-                Message
+                {tr("Message")}
               </label>
               <textarea
                 id="message"
@@ -186,19 +189,19 @@ export default function ContactPage() {
                 required
                 rows={4}
                 className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-all"
-                placeholder="Votre message..."
+                placeholder={tr("Votre message...")}
               />
             </div>
 
             {submitStatus === 'success' && (
               <div className="p-4 bg-green-50 text-green-700 rounded-lg">
-                Message envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.
+                {tr("Message envoyé avec succès ! Nous vous répondrons dans les plus brefs délais.")}
               </div>
             )}
 
             {submitStatus === 'error' && (
               <div className="p-4 bg-red-50 text-red-700 rounded-lg">
-                Une erreur est survenue lors de l'envoi. Veuillez réessayer.
+                {tr("Une erreur est survenue lors de l'envoi. Veuillez réessayer.")}
               </div>
             )}
 
@@ -213,7 +216,7 @@ export default function ContactPage() {
                   : 'bg-violet-600 hover:bg-violet-700 text-white'
               }`}
             >
-              {isSubmitting ? 'Envoi en cours...' : 'Envoyer le message'}
+              {isSubmitting ? tr("Envoi en cours...") : tr("Envoyer le message")}
             </motion.button>
           </form>
         </motion.div>

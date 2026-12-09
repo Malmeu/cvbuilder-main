@@ -2,34 +2,8 @@
 
 import Link from 'next/link';
 import { Facebook, Twitter, Linkedin, Instagram } from 'lucide-react';
-
-const columns = [
-  {
-    title: 'Produit',
-    links: [
-      { name: 'CV Classique', href: '/builder' },
-      { name: 'CV Canadien', href: '/canadian-builder' },
-      { name: 'CV Européen (Europass)', href: '/cv-europeen' },
-      { name: 'Simulateur d’entretien visa', href: '/visa-interview' },
-    ],
-  },
-  {
-    title: 'Guides',
-    links: [
-      { name: 'Rédiger un CV canadien', href: '/guides/cv-canadien' },
-      { name: 'Obtenir un visa étudiant', href: '/guides/visa-etudiant' },
-      { name: 'Immigration', href: '/immigration' },
-    ],
-  },
-  {
-    title: 'CV Diali',
-    links: [
-      { name: 'Contact', href: '/contact' },
-      { name: 'Boîte à idées', href: '/boite-a-idees' },
-      { name: 'Soutenir le projet', href: '/donate' },
-    ],
-  },
-];
+import { motion } from 'framer-motion';
+import { useLanguage } from '@/lib/i18n/LanguageProvider';
 
 const socialLinks = [
   { name: 'LinkedIn', url: 'https://linkedin.com/company/cvdiali', icon: Linkedin },
@@ -40,6 +14,36 @@ const socialLinks = [
 
 export const Footer = () => {
   const currentYear = new Date().getFullYear();
+  const { t } = useLanguage();
+  const f = t.footer;
+
+  const columns = [
+    {
+      title: f.product,
+      links: [
+        { name: f.classic, href: '/builder' },
+        { name: f.canadian, href: '/canadian-builder' },
+        { name: f.european, href: '/cv-europeen' },
+        { name: f.visa, href: '/visa-interview' },
+      ],
+    },
+    {
+      title: f.guides,
+      links: [
+        { name: f.guideCv, href: '/guides/cv-canadien' },
+        { name: f.guideVisa, href: '/guides/visa-etudiant' },
+        { name: f.immigration, href: '/immigration' },
+      ],
+    },
+    {
+      title: f.about,
+      links: [
+        { name: f.contact, href: '/contact' },
+        { name: f.ideas, href: '/boite-a-idees' },
+        { name: f.donate, href: '/donate' },
+      ],
+    },
+  ];
 
   return (
     <footer className="border-t border-base-300/70 bg-base-200/60">
@@ -53,13 +57,18 @@ export const Footer = () => {
               <span className="text-[15px] font-semibold tracking-tight">Diali</span>
             </Link>
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-base-content/60">
-              Des CV clairs et professionnels, et une préparation sérieuse
-              à vos entretiens de visa.
+              {f.tagline}
             </p>
           </div>
 
-          {columns.map((column) => (
-            <div key={column.title}>
+          {columns.map((column, i) => (
+            <motion.div
+              key={column.title}
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-40px' }}
+              transition={{ delay: i * 0.08, duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            >
               <h3 className="text-xs font-semibold uppercase tracking-wider text-base-content/50">
                 {column.title}
               </h3>
@@ -68,25 +77,25 @@ export const Footer = () => {
                   <li key={link.href}>
                     <Link
                       href={link.href}
-                      className="text-sm text-base-content/70 transition-colors hover:text-base-content"
+                      className="inline-block text-sm text-base-content/70 transition-[color,transform] hover:text-base-content hover:translate-x-0.5 rtl:hover:-translate-x-0.5"
                     >
                       {link.name}
                     </Link>
                   </li>
                 ))}
               </ul>
-            </div>
+            </motion.div>
           ))}
         </div>
 
         <div className="mt-12 flex flex-col gap-4 border-t border-base-300/70 pt-6 text-sm text-base-content/50 md:flex-row md:items-center md:justify-between">
-          <p>© {currentYear} CV Diali. Tous droits réservés.</p>
+          <p>© {currentYear} CV Diali. {f.rights}</p>
           <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
             <Link href="/confidentialite" className="hover:text-base-content">
-              Confidentialité
+              {f.privacy}
             </Link>
             <Link href="/conditions" className="hover:text-base-content">
-              Conditions d’utilisation
+              {f.terms}
             </Link>
             <div className="flex items-center gap-3">
               {socialLinks.map((social) => (
@@ -96,7 +105,7 @@ export const Footer = () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="transition-colors hover:text-base-content"
-                  aria-label={`CV Diali sur ${social.name}`}
+                  aria-label={`${f.on} ${social.name}`}
                 >
                   <social.icon className="h-4 w-4" />
                 </a>

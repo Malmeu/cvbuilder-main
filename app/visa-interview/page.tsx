@@ -1,6 +1,7 @@
 import { Metadata } from 'next';
 import { VisaInterviewForm } from '../components/visa-interview/VisaInterviewForm';
 import { Breadcrumbs } from '../components/Breadcrumbs';
+import { PageTitle } from '../components/Animated';
 
 export const metadata: Metadata = {
   title: 'Simulation d\'Entretien Visa Étudiant | Préparez-vous efficacement',
@@ -31,9 +32,9 @@ export default function VisaInterviewPage() {
     <div className="min-h-screen bg-gradient-to-b from-base-100 via-base-200 to-base-100">
       <Breadcrumbs />
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold text-center mb-8">
-          Simulateur d'Entretien Visa Étudiant
-        </h1>
+        <PageTitle className="text-4xl font-bold text-center mb-8">
+          Simulateur d'entretien visa étudiant
+        </PageTitle>
         <VisaInterviewForm />
       </div>
     </div>

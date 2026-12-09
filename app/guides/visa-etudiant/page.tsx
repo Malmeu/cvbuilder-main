@@ -1,3 +1,4 @@
+import { T, PageTitle, FadeIn } from '@/app/components/Animated'
 import { Metadata } from 'next';
 import { Breadcrumbs } from '@/app/components/Breadcrumbs';
 
@@ -13,94 +14,70 @@ export default function GuideStudentVisa() {
       <Breadcrumbs />
       
       <div className="container mx-auto px-4 py-8">
-        <h1 className="text-4xl font-bold text-center mb-8">
-          Guide Complet du Visa Étudiant
-        </h1>
+        <PageTitle className="text-4xl font-bold text-center mb-8">{"Guide Complet du Visa Étudiant"}</PageTitle>
 
         <div className="prose prose-lg max-w-4xl mx-auto">
-          <h2>Préparer sa Demande de Visa</h2>
+          <FadeIn><h2><T>{"Préparer sa Demande de Visa"}</T></h2></FadeIn>
           <p>
-            La préparation d'une demande de visa étudiant nécessite une approche méthodique et une 
-            attention particulière aux détails. Voici un guide étape par étape pour maximiser vos 
-            chances de succès.
+            <T>{"La préparation d'une demande de visa étudiant nécessite une approche méthodique et une attention particulière aux détails. Voici un guide étape par étape pour maximiser vos chances de succès."}</T>
           </p>
 
-          <h2>Documents Essentiels</h2>
+          <FadeIn><h2><T>{"Documents Essentiels"}</T></h2></FadeIn>
           <ul>
             <li>
-              <strong>Lettre d'Acceptation</strong> : Document officiel de l'établissement 
-              d'enseignement
-            </li>
+              <strong><T>{"Lettre d'Acceptation"}</T></strong> : <><T>{"Document officiel de l'établissement d'enseignement"}</T></></li>
             <li>
-              <strong>Preuve de Moyens Financiers</strong> : Relevés bancaires, bourses, garanties 
-              financières
-            </li>
+              <strong><T>{"Preuve de Moyens Financiers"}</T></strong> : <><T>{"Relevés bancaires, bourses, garanties financières"}</T></></li>
             <li>
-              <strong>Passeport Valide</strong> : Validité couvrant la durée prévue des études
-            </li>
+              <strong><T>{"Passeport Valide"}</T></strong> : <><T>{"Validité couvrant la durée prévue des études"}</T></></li>
             <li>
-              <strong>Formulaires Officiels</strong> : Correctement remplis et signés
-            </li>
+              <strong><T>{"Formulaires Officiels"}</T></strong> : <><T>{"Correctement remplis et signés"}</T></></li>
           </ul>
 
-          <h2>Préparation à l'Entretien</h2>
+          <FadeIn><h2><T>{"Préparation à l'Entretien"}</T></h2></FadeIn>
           <ol>
             <li>
-              <strong>Connaître son Projet</strong> : Pouvoir expliquer clairement ses motivations et 
-              objectifs d'études
-            </li>
+              <strong><T>{"Connaître son Projet"}</T></strong> : <><T>{"Pouvoir expliquer clairement ses motivations et objectifs d'études"}</T></></li>
             <li>
-              <strong>Maîtriser son Dossier</strong> : Connaître les détails de son programme et de 
-              l'établissement choisi
-            </li>
+              <strong><T>{"Maîtriser son Dossier"}</T></strong> : <><T>{"Connaître les détails de son programme et de l'établissement choisi"}</T></></li>
             <li>
-              <strong>Préparer les Réponses</strong> : Anticiper les questions courantes sur le 
-              financement et les plans post-études
-            </li>
+              <strong><T>{"Préparer les Réponses"}</T></strong> : <><T>{"Anticiper les questions courantes sur le financement et les plans post-études"}</T></></li>
             <li>
-              <strong>Attitude Professionnelle</strong> : Maintenir un comportement calme et 
-              professionnel
-            </li>
+              <strong><T>{"Attitude Professionnelle"}</T></strong> : <><T>{"Maintenir un comportement calme et professionnel"}</T></></li>
           </ol>
 
-          <h2>Questions Fréquentes en Entretien</h2>
+          <FadeIn><h2><T>{"Questions Fréquentes en Entretien"}</T></h2></FadeIn>
           <ul>
-            <li>Pourquoi avoir choisi ce pays et cet établissement ?</li>
-            <li>Comment financerez-vous vos études ?</li>
-            <li>Quels sont vos projets après l'obtention de votre diplôme ?</li>
-            <li>Avez-vous des liens avec votre pays d'origine ?</li>
+            <li><T>{"Pourquoi avoir choisi ce pays et cet établissement ?"}</T></li>
+            <li><T>{"Comment financerez-vous vos études ?"}</T></li>
+            <li><T>{"Quels sont vos projets après l'obtention de votre diplôme ?"}</T></li>
+            <li><T>{"Avez-vous des liens avec votre pays d'origine ?"}</T></li>
           </ul>
 
-          <h2>Conseils pour Réussir</h2>
+          <FadeIn><h2><T>{"Conseils pour Réussir"}</T></h2></FadeIn>
           <ul>
             <li>
-              <strong>Anticipation</strong> : Commencer les démarches au moins 3-4 mois à l'avance
-            </li>
+              <strong><T>{"Anticipation"}</T></strong> : <><T>{"Commencer les démarches au moins 3-4 mois à l'avance"}</T></></li>
             <li>
-              <strong>Organisation</strong> : Tenir un dossier ordonné avec tous les documents
-            </li>
+              <strong><T>{"Organisation"}</T></strong> : <><T>{"Tenir un dossier ordonné avec tous les documents"}</T></></li>
             <li>
-              <strong>Authenticité</strong> : Rester honnête et cohérent dans ses réponses
-            </li>
+              <strong><T>{"Authenticité"}</T></strong> : <><T>{"Rester honnête et cohérent dans ses réponses"}</T></></li>
             <li>
-              <strong>Préparation</strong> : S'entraîner aux entretiens avec des simulations
-            </li>
+              <strong><T>{"Préparation"}</T></strong> : <><T>{"S'entraîner aux entretiens avec des simulations"}</T></></li>
           </ul>
 
-          <div className="bg-violet-50 p-6 rounded-lg my-8">
-            <h3 className="text-violet-800 font-semibold mb-4">Préparez-vous Efficacement</h3>
+          <FadeIn className="bg-violet-50 p-6 rounded-lg my-8">
+            <h3 className="text-violet-800 font-semibold mb-4"><T>{"Préparez-vous Efficacement"}</T></h3>
             <p className="text-violet-900">
-              Utilisez notre simulateur d'entretien visa pour vous entraîner aux questions fréquemment 
-              posées. Notre outil utilise l'IA pour fournir des retours personnalisés et améliorer vos 
-              réponses.
+              <T>{"Utilisez notre simulateur d'entretien visa pour vous entraîner aux questions fréquemment posées. Notre outil utilise l'IA pour fournir des retours personnalisés et améliorer vos réponses."}</T>
             </p>
-            <a 
+            <a
               href="/visa-interview" 
               className="inline-block mt-4 px-6 py-2 bg-violet-600 text-white rounded-lg hover:bg-violet-700 transition-colors"
             >
-              Simuler un Entretien
+              <T>{"Simuler un Entretien"}</T>
             </a>
-          </div>
+          </FadeIn>
         </div>
       </div>
     </div>

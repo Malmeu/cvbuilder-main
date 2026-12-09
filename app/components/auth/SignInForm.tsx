@@ -1,5 +1,7 @@
 'use client'
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 import { Lock, Mail } from 'lucide-react'
 import { useRouter } from 'next/navigation'
@@ -11,6 +13,7 @@ interface SignInFormProps {
 }
 
 export default function SignInForm({ onClose }: SignInFormProps) {
+  const tr = useTr()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
@@ -30,7 +33,7 @@ export default function SignInForm({ onClose }: SignInFormProps) {
 
       if (error) {
         toast({
-          title: 'Erreur',
+          title: tr("Erreur"),
           description: error.message,
           variant: 'destructive',
         })
@@ -53,8 +56,8 @@ export default function SignInForm({ onClose }: SignInFormProps) {
     } catch (error) {
       console.error('Erreur de connexion:', error)
       toast({
-        title: 'Erreur',
-        description: 'Une erreur est survenue lors de la connexion',
+        title: tr("Erreur"),
+        description: tr("Une erreur est survenue lors de la connexion"),
         variant: 'destructive',
       })
     } finally {
@@ -66,10 +69,10 @@ export default function SignInForm({ onClose }: SignInFormProps) {
     <form onSubmit={handleSubmit} className="space-y-6">
       <div>
         <label htmlFor="email" className="block text-sm font-medium text-gray-700">
-          Email
+          {tr("Email")}
         </label>
         <div className="mt-1 relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none">
             <Mail className="h-5 w-5 text-gray-400" />
           </div>
           <input
@@ -80,18 +83,18 @@ export default function SignInForm({ onClose }: SignInFormProps) {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            className="appearance-none block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-            placeholder="votre@email.com"
+            className="appearance-none block w-full ps-10 pe-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+            placeholder={tr("votre@email.com")}
           />
         </div>
       </div>
 
       <div>
         <label htmlFor="password" className="block text-sm font-medium text-gray-700">
-          Mot de passe
+          {tr("Mot de passe")}
         </label>
         <div className="mt-1 relative">
-          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+          <div className="absolute inset-y-0 start-0 ps-3 flex items-center pointer-events-none">
             <Lock className="h-5 w-5 text-gray-400" />
           </div>
           <input
@@ -102,8 +105,8 @@ export default function SignInForm({ onClose }: SignInFormProps) {
             required
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className="appearance-none block w-full pl-10 pr-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
-            placeholder="Votre mot de passe"
+            className="appearance-none block w-full ps-10 pe-3 py-2 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-primary focus:border-primary sm:text-sm"
+            placeholder={tr("Votre mot de passe")}
           />
         </div>
       </div>
@@ -116,14 +119,14 @@ export default function SignInForm({ onClose }: SignInFormProps) {
             type="checkbox"
             className="h-4 w-4 text-primary focus:ring-primary border-gray-300 rounded"
           />
-          <label htmlFor="remember-me" className="ml-2 block text-sm text-gray-900">
-            Se souvenir de moi
+          <label htmlFor="remember-me" className="ms-2 block text-sm text-gray-900">
+            {tr("Se souvenir de moi")}
           </label>
         </div>
 
         <div className="text-sm">
           <a href="#" className="font-medium text-primary hover:text-primary/80">
-            Mot de passe oublié ?
+            {tr("Mot de passe oublié ?")}
           </a>
         </div>
       </div>
@@ -137,7 +140,7 @@ export default function SignInForm({ onClose }: SignInFormProps) {
           {loading ? (
             <div className="w-5 h-5 border-2 border-white/20 border-t-white rounded-full animate-spin" />
           ) : (
-            'Se connecter'
+            tr('Se connecter')
           )}
         </button>
       </div>

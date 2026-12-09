@@ -1,5 +1,7 @@
 'use client'
 
+import { useTr } from '@/lib/i18n/useTr'
+
 import { useState } from 'react'
 import { createClientComponentClient } from '@supabase/auth-helpers-nextjs'
 import { useRouter } from 'next/navigation'
@@ -12,6 +14,7 @@ interface SignUpFormProps {
 }
 
 export default function SignUpForm({ onClose }: SignUpFormProps) {
+  const tr = useTr()
   const [loading, setLoading] = useState(false)
   const router = useRouter()
   const supabase = createClientComponentClient()
@@ -60,8 +63,8 @@ export default function SignUpForm({ onClose }: SignUpFormProps) {
         if (profileError) throw profileError
 
         toast({
-          title: 'Compte créé avec succès',
-          description: 'Veuillez vérifier votre email pour activer votre compte',
+          title: tr("Compte créé avec succès"),
+          description: tr("Veuillez vérifier votre email pour activer votre compte"),
         })
 
         router.push('/auth/verify')
@@ -69,7 +72,7 @@ export default function SignUpForm({ onClose }: SignUpFormProps) {
       }
     } catch (err: any) {
       toast({
-        title: 'Erreur',
+        title: tr("Erreur"),
         description: err.message || 'Une erreur est survenue',
         variant: 'destructive',
       })
@@ -83,34 +86,34 @@ export default function SignUpForm({ onClose }: SignUpFormProps) {
       <div className="grid grid-cols-2 gap-4">
         <div>
           <label htmlFor="firstName" className="block text-sm font-medium text-gray-700 mb-2">
-            Prénom
+            {tr("Prénom")}
           </label>
           <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
+            <User className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
             <input
               id="firstName"
               name="firstName"
               type="text"
               required
-              className="mt-1 block w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-              placeholder="Votre prénom"
+              className="mt-1 block w-full ps-10 pe-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+              placeholder={tr("Votre prénom")}
             />
           </div>
         </div>
         
         <div>
           <label htmlFor="lastName" className="block text-sm font-medium text-gray-700 mb-2">
-            Nom
+            {tr("Nom")}
           </label>
           <div className="relative">
-            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
+            <User className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
             <input
               id="lastName"
               name="lastName"
               type="text"
               required
-              className="mt-1 block w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-              placeholder="Votre nom"
+              className="mt-1 block w-full ps-10 pe-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+              placeholder={tr("Votre nom")}
             />
           </div>
         </div>
@@ -118,58 +121,58 @@ export default function SignUpForm({ onClose }: SignUpFormProps) {
 
       <div>
         <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-2">
-          Email
+          {tr("Email")}
         </label>
         <div className="relative">
-          <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
+          <Mail className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
           <input
             id="email"
             name="email"
             type="email"
             required
-            className="mt-1 block w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-            placeholder="votre@email.com"
+            className="mt-1 block w-full ps-10 pe-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+            placeholder={tr("votre@email.com")}
           />
         </div>
       </div>
 
       <div>
         <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-2">
-          Mot de passe
+          {tr("Mot de passe")}
         </label>
         <div className="relative">
-          <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
+          <Lock className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
           <input
             id="password"
             name="password"
             type="password"
             required
             minLength={6}
-            className="mt-1 block w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-            placeholder="Minimum 6 caractères"
+            className="mt-1 block w-full ps-10 pe-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+            placeholder={tr("Minimum 6 caractères")}
           />
         </div>
       </div>
 
       <div>
         <label htmlFor="phone" className="block text-sm font-medium text-gray-700 mb-2">
-          Téléphone
+          {tr("Téléphone")}
         </label>
         <div className="relative">
-          <Phone className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
+          <Phone className="absolute start-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-700" />
           <input
             id="phone"
             name="phone"
             type="tel"
-            className="mt-1 block w-full pl-10 pr-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
-            placeholder="Votre numéro de téléphone"
+            className="mt-1 block w-full ps-10 pe-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
+            placeholder={tr("Votre numéro de téléphone")}
           />
         </div>
       </div>
 
       <div>
         <label htmlFor="wilaya" className="block text-sm font-medium text-gray-700 mb-2">
-          Wilaya
+          {tr("Wilaya")}
         </label>
         <select
           id="wilaya"
@@ -177,7 +180,7 @@ export default function SignUpForm({ onClose }: SignUpFormProps) {
           required
           className="mt-1 block w-full pr-4 py-2 bg-white border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-primary focus:border-primary"
         >
-          <option value="">Sélectionnez votre wilaya</option>
+          <option value="">{tr("Sélectionnez votre wilaya")}</option>
           {wilayas.map((wilaya) => (
             <option key={wilaya} value={wilaya}>
               {wilaya}
@@ -192,7 +195,7 @@ export default function SignUpForm({ onClose }: SignUpFormProps) {
         className="w-full py-3 px-4 rounded-xl bg-primary text-primary-content font-medium
           hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed"
       >
-        {loading ? 'Création du compte...' : 'Créer mon compte'}
+        {loading ? tr("Création du compte...") : tr("Créer mon compte")}
       </button>
     </form>
   )
