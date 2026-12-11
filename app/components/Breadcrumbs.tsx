@@ -109,11 +109,11 @@ function formatLabel(segment: string): string {
     'blog': 'Blog',
     'immigration': 'Immigration',
     'confidentialite': 'Confidentialité',
-    'tcf': 'TCF Canada',
+    'tcf': 'Préparation au TCF',
     'visa-interview': 'Entretien Visa',
     'analyseur-cv': 'Analyseur de CV',
-    'lettre-motivation': 'Lettre de Motivation',
-    'entretien': 'Simulation d\'Entretien',
+    'lettre-motivation': 'Lettre de motivation',
+    'entretien': 'Entretien d’embauche',
   };
 
   return labels[segment] || segment.replace(/-/g, ' ').replace(/^\w/, c => c.toUpperCase());

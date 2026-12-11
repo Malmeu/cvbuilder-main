@@ -70,6 +70,7 @@ export default function Navbar() {
     { name: t.nav.classic, href: '/builder' },
     { name: t.nav.canadian, href: '/canadian-builder' },
     { name: t.nav.european, href: '/cv-europeen' },
+    { name: t.nav.tools, href: '/outils' },
     ...(user ? [{ name: t.nav.dashboard, href: '/dashboard' }] : []),
   ]
 

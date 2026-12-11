@@ -25,6 +25,10 @@ export const Footer = () => {
         { name: f.canadian, href: '/canadian-builder' },
         { name: f.european, href: '/cv-europeen' },
         { name: f.visa, href: '/visa-interview' },
+        { name: f.letter, href: '/outils/lettre-motivation' },
+        { name: f.analyzer, href: '/outils/analyseur-cv' },
+        { name: f.tcf, href: '/outils/tcf' },
+        { name: f.jobInterview, href: '/outils/entretien' },
       ],
     },
     {
